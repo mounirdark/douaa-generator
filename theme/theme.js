@@ -58,6 +58,7 @@ async function initializeThemePage() {
       : null;
 
     renderTheme(category, duas, content, database.duas, reminder);
+    if (window.__BUILD_PRERENDER__) window.__PRERENDER_READY__ = true;
   } catch (error) {
     console.error("Erreur thème :", error);
     showError();
@@ -367,7 +368,8 @@ function bindCopyButtons() {
 }
 
 function updateThemeSeo(category, duaCount, content) {
-  if (document.body.dataset.themeId) return;
+  // Keep curated static metadata unless the content provides an explicit replacement.
+  if (document.body.dataset.themeId && (!window.__BUILD_PRERENDER__ || !content?.seoTitle)) return;
   const title = content?.seoTitle || `Douaas ${category.label} — Textes, sources et traductions`;
   const description = content?.seoDescription ||
     `Découvrez ${duaCount} ${duaCount > 1 ? "douaas" : "douaa"} pour le thème ${category.label}, avec texte arabe, traduction française et sources.`;

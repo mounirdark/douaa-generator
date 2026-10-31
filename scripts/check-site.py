@@ -9,6 +9,7 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__()
         self.links, self.images, self.ids, self.meta = [], [], set(), {}
+        self.anchor_links = []
         self.title_count = 0
         self.canonical = None
     def handle_starttag(self, tag, attrs):
@@ -21,6 +22,8 @@ class Page(HTMLParser):
             self.meta[a.get('name', a.get('property'))] = a.get('content')
         if tag in ('a', 'link') and 'href' in a:
             self.links.append(a['href'])
+        if tag == 'a' and 'href' in a:
+            self.anchor_links.append(a['href'])
         if tag == 'link' and a.get('rel') == 'canonical':
             self.canonical = a['href']
         if tag == 'script' and 'src' in a:
@@ -42,6 +45,10 @@ for path, page in docs.items():
         continue
     if page.title_count != 1:
         errors.append(f'{path}: expected exactly one title')
+    for link in page.anchor_links:
+        url = urlsplit(link)
+        if (not url.netloc or url.netloc == 'douaagenerator.fr') and (url.path == 'index.html' or url.path.endswith('/index.html')):
+            errors.append(f'{path}: noncanonical internal anchor {link}')
     for key in ('description', 'viewport', 'og:title', 'og:description', 'og:image', 'og:image:alt', 'twitter:image', 'twitter:image:alt'):
         if not page.meta.get(key):
             errors.append(f'{path}: missing {key}')

@@ -52,7 +52,7 @@ const server = http.createServer((req,res) => {
         // Rendering is synchronous after JSON resolves; waiting for loading to hide detects completion.
         await page.waitForFunction(kind => {
           const prefix = kind === 'douaas' ? 'detail' : 'theme';
-          return document.getElementById(prefix+'Loading')?.classList.contains('hidden') &&
+          return window.__PRERENDER_READY__ && document.getElementById(prefix+'Loading')?.classList.contains('hidden') &&
             document.getElementById(prefix+'Error')?.classList.contains('hidden') &&
             (kind === 'douaas' ? !!document.getElementById('detailText')?.textContent : !!document.getElementById('themeDuas')?.textContent);
         }, family);
@@ -87,6 +87,14 @@ const server = http.createServer((req,res) => {
         },{dua,extra});
         const title = await page.locator('h1').first().innerText();
         const canonical = `https://douaagenerator.fr/${family}/${slug}/`;
+        // Persist only SEO fields: serializing the full head would retain runtime scripts.
+        const metadata = await page.evaluate(() => ({
+          title: document.title,
+          tags: [...document.head.querySelectorAll('meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"]')].map(el => ({
+            key: el.getAttribute('name') || el.getAttribute('property') || 'canonical',
+            html: el.outerHTML
+          }))
+        }));
         const schema = {'@context':'https://schema.org','@graph':[
           {'@type':dua?'Article':'CollectionPage',name:title,...(dua?{headline:title}:{}),url:canonical,inLanguage:dua?['fr','ar']:'fr',isPartOf:{'@type':'WebSite',name:'Douaa Generator',url:'https://douaagenerator.fr/'}},
           {'@type':'BreadcrumbList',itemListElement:[{name:'Accueil',item:'https://douaagenerator.fr/'},{name:'Bibliothèque',item:'https://douaagenerator.fr/bibliotheque/'},{name:title,item:canonical}].map((v,i)=>({'@type':'ListItem',position:i+1,...v}))}
@@ -96,13 +104,33 @@ const server = http.createServer((req,res) => {
           .replace(/<body\b/,'<body data-prerendered="true"')
           .replace(/\s*<script id="prerenderSchema"[^>]*>[\s\S]*?<\/script>/g,'')
           .replace('</head>',()=>`  <script id="prerenderSchema" type="application/ld+json">${json(schema)}</script>\n</head>`);
+        output = output.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escape(metadata.title)}</title>`);
+        for (const tag of metadata.tags) {
+          const pattern = tag.key === 'canonical'
+            ? /<link\b[^>]*rel="canonical"[^>]*>/
+            : new RegExp(`<meta\\b[^>]*(?:name|property)="${tag.key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`);
+          output = pattern.test(output) ? output.replace(pattern, () => tag.html) : output.replace('</head>', () => `  ${tag.html}\n</head>`);
+        }
         outputs.push([file,output.replace(/[ \t]+$/gm, "")]);
       }
       console.log(`Prepared ${dirs.length} ${family} pages.`);
     }
+    if (!process.argv.includes('--pdf-only')) {
+      await page.goto(`${origin}/bibliotheque/`);
+      await page.waitForFunction(() => window.__PRERENDER_READY__ && document.getElementById('libraryLoading').classList.contains('hidden') && /^\d/.test(document.getElementById('libraryCount').textContent.trim()));
+      const file = path.join(root, 'bibliotheque/index.html');
+      const library = await page.evaluate(() => ({grid: document.getElementById('libraryGrid').outerHTML, count: document.getElementById('libraryCount').outerHTML}));
+      const source = fs.readFileSync(file, 'utf8');
+      outputs.push([file, source.replace(/<div id="libraryGrid"[^>]*>[\s\S]*?<\/div>/, () => library.grid)
+        .replace(/<span id="libraryCount"[^>]*>[\s\S]*?<\/span>/, () => library.count).replace(/[ \t]+$/gm, '')]);
+    }
     if(errors.length)throw Error(errors.join('\n'));
     // No page is written until every route rendered successfully.
     for(const [file,output] of outputs)fs.writeFileSync(file,output);
+    if (process.argv.includes('--skip-pdf')) {
+      console.log(`Wrote ${outputs.length} complete static pages.`);
+      return;
+    }
     await page.goto(`${origin}/priere-de-consultation/`);
     await page.locator('details').evaluateAll(items => items.forEach(item => { item.open = true; }));
     await page.emulateMedia({media:'print'});

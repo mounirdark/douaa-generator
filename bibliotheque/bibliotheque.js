@@ -27,6 +27,7 @@ async function initializeLibrary() {
 
     renderLibrary(database.categories, database.duas);
     libraryElements.loading.classList.add("hidden");
+    if (window.__BUILD_PRERENDER__) window.__PRERENDER_READY__ = true;
   } catch (error) {
     console.error("Erreur bibliothèque :", error);
     libraryElements.loading.classList.add("hidden");

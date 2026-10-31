@@ -5,6 +5,7 @@ const {chromium} = require('playwright');
 const root=path.resolve(__dirname,'..');
 const base=process.env.SITE_URL || 'http://127.0.0.1:8000';
 const database=JSON.parse(fs.readFileSync(path.join(root,'data/duas.json'),'utf8'));
+const themeContent=JSON.parse(fs.readFileSync(path.join(root,'data/themes.json'),'utf8'));
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
  try {
@@ -16,16 +17,33 @@ const database=JSON.parse(fs.readFileSync(path.join(root,'data/duas.json'),'utf8
     if(!fs.existsSync(path.join(root,family,slug,'index.html')))continue;
     await page.goto(`${base}/${family}/${slug}/`);
     assert.equal(await page.getAttribute('body','data-prerendered'),'true');
-    assert((await page.locator('h1').innerText()).trim());
+    assert.equal(await page.locator('h1').count(),1);
+    const heading=(await page.locator('h1').innerText()).trim();
+    assert(heading && heading !== 'Invocation', `Generic heading on ${family}/${slug}`);
+    assert.equal(await page.getAttribute('link[rel="canonical"]','href'), `https://douaagenerator.fr/${family}/${slug}/`);
+    const schema=JSON.parse(await page.locator('#prerenderSchema').textContent());
+    const description=await page.getAttribute('meta[name="description"]','content');
+    assert.equal(await page.getAttribute('meta[property="og:title"]','content'),await page.title());
+    assert.equal(await page.getAttribute('meta[name="twitter:title"]','content'),await page.title());
+    assert.equal(await page.getAttribute('meta[property="og:description"]','content'),description);
+    assert.equal(await page.getAttribute('meta[name="twitter:description"]','content'),description);
+    assert.equal(schema['@graph'][0].name,heading);
+    assert.equal(schema['@graph'][1].itemListElement.at(-1).name,heading);
     if(family==='douaas') {
      const id=await page.getAttribute('body','data-dua-id');
      const dua=database.duas.find(d=>d.id===id);
+     assert.equal(heading,dua.title || (await page.title()).replace(/ — Douaa Generator$/, ''));
+     assert.equal(schema['@graph'][0].headline,heading);
+     assert.deepEqual(JSON.parse(await page.locator('#duaData').textContent()),dua);
      assert.equal(await page.locator('#detailText').innerText(),dua.french);
      if(dua.arabic)assert((await page.locator('#readingLanguages').innerText()).includes(dua.arabic));
      if(dua.transliteration)assert((await page.locator('#readingLanguages').innerText()).includes(dua.transliteration));
      if(dua.context)assert.equal(await page.locator('#detailContext').innerText(),dua.context);
      assert(await page.locator('#detailPanel').isVisible());
     } else {
+     const content=themeContent[slug];
+     if(content?.seoTitle) assert.equal(await page.title(),content.seoTitle);
+     if(content?.seoDescription) assert.equal(await page.getAttribute('meta[name="description"]','content'),content.seoDescription);
      assert(await page.locator('#themeHeader').isVisible());
      assert((await page.locator('#themeDuas').innerText()).length>200);
      const faq=page.locator('details.faq-item').last();
@@ -35,6 +53,14 @@ const database=JSON.parse(fs.readFileSync(path.join(root,'data/duas.json'),'utf8
     count++;
    }
   }
+  await page.goto(`${base}/bibliotheque/`);
+  for(const category of database.categories) {
+    const card=page.locator(`.library-card[href$="/themes/${category.id}/"]`);
+    const expected=database.duas.filter(dua=>dua.categories.includes(category.id)).length;
+    assert.equal(await card.count(),1);
+    assert.equal(parseInt(await card.locator('.library-card-count').innerText(),10),expected);
+  }
+  assert.equal((await page.locator('#libraryCount').innerText()).trim(),`${database.categories.length} thèmes`);
   await context.close();
   const live=await browser.newContext();
   // Public Analytics is never contacted by this test.

@@ -1,5 +1,32 @@
 "use strict";
 
+// Existing page titles provide labels without changing the religious database.
+const existingDuaTitles = {
+  "quran_30_21_general": "Douaa pour l’affection et la sérénité du couple",
+  "parents_17_24": "Douaa pour ses parents : Rabbi irhamhuma",
+  "quran_14_40": "Douaa pour accomplir la prière avec assiduité",
+  "quran_3_38": "Douaa pour demander une bonne descendance",
+  "quran_21_89": "Douaa de Zakariya pour demander une descendance",
+  "family_protection_general": "Douaa pour protéger sa famille et son foyer",
+  "knowledge_20_114": "Rabbi zidni ilma : douaa pour augmenter sa science",
+  "work_long_general": "Douaa pour trouver un travail licite et bénéfique",
+  "halal_sufficiency": "Douaa pour une subsistance licite et suffisante",
+  "beneficial_rizq": "Douaa pour une science utile et une bonne subsistance",
+  "ayyub_21_83": "Douaa d’Ayyoub pour demander la guérison",
+  "yunus_21_87": "Douaa de Younous dans l’épreuve : La ilaha illa Anta",
+  "hasbunallah_3_173": "Hasbunallah wa ni‘mal wakil : sens et bienfaits",
+  "patience_2_250": "Douaa pour demander la patience et la fermeté",
+  "protection_words": "Douaa de protection par les paroles parfaites d’Allah",
+  "guidance_3_8": "Douaa pour ne pas dévier après avoir été guidé",
+  "firm_heart": "Douaa pour affermir son cœur dans la foi",
+  "repentance_adam_7_23": "Douaa du repentir d’Adam et Hawwa",
+  "sayyid_istighfar_meaning": "Sayyid al-Istighfar : la meilleure demande de pardon",
+  "gratitude_27_19": "Douaa de gratitude du prophète Soulayman",
+  "deceased_general": "Douaa pour un défunt : pardon et miséricorde",
+  "akhirah_2_201": "Douaa Rabbana atina : bien ici-bas et dans l’au-delà",
+  "paradise_general": "Douaa pour demander le Paradis et éviter le Feu"
+};
+
 let database = null;
 let currentDua = null;
 let currentLanguage = "fr";
@@ -77,6 +104,7 @@ async function initializeDetailPage() {
     renderDetailPage();
     hideElement(detailElements.loading);
     showElement(detailElements.panel);
+    if (window.__BUILD_PRERENDER__) window.__PRERENDER_READY__ = true;
   } catch (error) {
     console.error("Impossible de charger la fiche :", error);
     showDetailError();
@@ -102,7 +130,7 @@ function renderDetailPage() {
       .join(" · ");
 
   detailElements.title.textContent =
-    currentDua.title || "Invocation";
+    currentDua.title || existingDuaTitles[currentDua.id] || "Invocation";
 
   detailElements.source.textContent =
     [currentDua.source, currentDua.referenceDetails]
