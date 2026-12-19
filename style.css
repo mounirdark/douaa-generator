@@ -3747,6 +3747,7 @@ body[data-theme-id] .theme-dua-source { font-size: 0.875rem; }
 .personal-card [lang=ar] { font-size: 1.45rem; line-height: 1.9; }
 .personal-crisis { border-inline-start: 4px solid var(--danger); }
 .personal-sources { margin-top: 24px; }
+.personal-more-duas-toggle { margin-top: 14px; }
 .personal-actions .secondary-button { max-width: 100%; }
 .favorite-personal-text { white-space: pre-line; overflow-wrap: anywhere; }
 

@@ -326,7 +326,22 @@ function render(response, library, message, categories) {
   if (response.status !== "ok" && response.status !== "fallback") controls.append(link("Utiliser le générateur par catégories", "#douaa-par-categories"));
   card.append(controls);
   resultArea.append(card);
-  if (related.length) resultArea.append(renderSources(related, library));
+  if (related.length) {
+    const sourceToggle = action("Voir plus de douaas", () => {
+      const expanded = sourceToggle.getAttribute("aria-expanded") !== "true";
+      sourceToggle.setAttribute("aria-expanded", String(expanded));
+      sourceToggle.textContent = expanded ? "Masquer les douaas" : "Voir plus de douaas";
+      sourceContainer.hidden = !expanded;
+    });
+    sourceToggle.classList.add("personal-more-duas-toggle");
+    sourceToggle.setAttribute("aria-expanded", "false");
+    sourceToggle.setAttribute("aria-controls", "personal-more-duas-content");
+    const sourceContainer = el("div", "", "personal-more-duas");
+    sourceContainer.id = "personal-more-duas-content";
+    sourceContainer.hidden = true;
+    sourceContainer.append(renderSources(related, library));
+    resultArea.append(sourceToggle, sourceContainer);
+  }
   resultArea.hidden = false;
   focusResult();
 }
