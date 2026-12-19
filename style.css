@@ -3700,9 +3700,13 @@ body[data-theme-id] .theme-dua-source { font-size: 0.875rem; }
 .personal-panel a { text-decoration: underline; text-underline-offset: .15em; }
 .personal-panel p { overflow-wrap: anywhere; }
 .personal-panel :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
-.personal-voice-controls { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; margin: -4px 0 12px; }
-.personal-voice-controls .secondary-button { min-height: 42px; padding: 8px 14px; }
+.personal-input-box { position: relative; margin-bottom: 12px; }
+#personal-message { margin-bottom: 0; padding-bottom: 58px; }
+.personal-voice-controls { position: absolute; right: 10px; bottom: 10px; display: flex; align-items: center; }
+.personal-voice-controls .secondary-button { min-height: 38px; padding: 7px 12px; }
 #personal-voice-status { color: var(--text-soft); font-size: .875rem; }
+#personal-voice-status:empty { display: none; }
+#personal-voice-status:not(:empty) { margin: -4px 0 10px; }
 
 .personal-input-meta,
 .personal-actions {

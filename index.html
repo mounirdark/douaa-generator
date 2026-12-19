@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Composez gratuitement une invocation personnalisée à partir de thèmes comme le mariage, la famille, le travail, la santé, la protection ou le pardon.">
   <title>Douaa Generator — Générateur d’invocations personnalisées</title>
-  <link rel="stylesheet" href="./style.min.css?v=40">
+  <link rel="stylesheet" href="./style.min.css?v=41">
 
   <link rel="canonical" href="https://douaagenerator.fr/">
   <meta property="og:locale" content="fr_FR">
@@ -106,11 +106,13 @@
       <h2 id="personal-title">Comment te sens-tu ?</h2>
       <form id="personal-form" autocomplete="off">
         <label class="sr-only" for="personal-message">Comment te sens-tu ?</label>
-        <textarea id="personal-message" rows="2" required aria-describedby="personal-privacy" placeholder="Écris ici…"></textarea>
-        <div class="personal-voice-controls">
-          <button id="personal-voice" class="secondary-button" type="button" hidden aria-pressed="false">🎙 Dicter mon message</button>
-          <span id="personal-voice-status" role="status" aria-live="polite"></span>
+        <div class="personal-input-box">
+          <textarea id="personal-message" rows="2" required aria-describedby="personal-privacy personal-voice-status" placeholder="Écris ici…"></textarea>
+          <div class="personal-voice-controls">
+            <button id="personal-voice" class="secondary-button" type="button" hidden aria-pressed="false">🎙 Dicter mon message</button>
+          </div>
         </div>
+        <p id="personal-voice-status" role="status" aria-live="polite"></p>
         <button id="personal-submit" class="primary-button" type="submit" disabled>Générer ma douaa</button>
         <div class="personal-input-meta">
           <p id="personal-privacy">Évite les informations personnelles. La dictée peut être traitée par le service vocal de ton navigateur. <a href="/confidentialite/#generation-ia">Confidentialité</a></p>
