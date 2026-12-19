@@ -135,11 +135,23 @@ async function generate(env, message, categories, variation, fetchModel) {
 export async function handleRequest(request, env, fetchModel = fetch) {
   const url = new URL(request.url);
   if (url.pathname !== "/api/personal-duaa" || url.search) return reply({ status: "not_found" }, 404);
-  if (request.method !== "POST") return reply({ status: "method" }, 405, { Allow: "POST" });
-  if (request.headers.get("Origin") !== url.origin ||
-      (env.SITE_ORIGIN && url.origin !== env.SITE_ORIGIN)) return reply({ status: "origin" }, 403);
+  const requestOrigin = request.headers.get("Origin");
+  const allowedOrigin = env.SITE_ORIGIN || url.origin;
+  if (requestOrigin !== allowedOrigin) return reply({ status: "origin" }, 403);
+  const corsHeaders = { "Access-Control-Allow-Origin": allowedOrigin, Vary: "Origin" };
+  const respond = (payload, status = 200, headers = {}) =>
+    reply(payload, status, { ...corsHeaders, ...headers });
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: {
+      ...corsHeaders,
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Max-Age": "600"
+    } });
+  }
+  if (request.method !== "POST") return respond({ status: "method" }, 405, { Allow: "POST, OPTIONS" });
   if (request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
-    return reply({ status: "format" }, 415);
+    return respond({ status: "format" }, 415);
   }
 
   const body = await parseBody(request);
@@ -149,21 +161,21 @@ export async function handleRequest(request, env, fetchModel = fetch) {
   if (!message || !Array.isArray(categories) || categories.length > 8 ||
       !categories.every((id) => categoryIds.includes(id)) ||
       !Number.isSafeInteger(variation) || variation < 0 || variation > 10000) {
-    return reply({ status: "invalid" }, 400);
+    return respond({ status: "invalid" }, 400);
   }
-  if (detectsCrisis(message)) return reply({ status: "crisis" });
-  if (!/\p{L}/u.test(message)) return reply({ status: "unclear" });
+  if (detectsCrisis(message)) return respond({ status: "crisis" });
+  if (!/\p{L}/u.test(message)) return respond({ status: "unclear" });
 
   try {
-    if (!env.OPENROUTER_API_KEY && !env.OPENAI_API_KEY) return reply({ status: "unavailable" }, 503);
+    if (!env.OPENROUTER_API_KEY && !env.OPENAI_API_KEY) return respond({ status: "unavailable" }, 503);
     const client = request.headers.get("CF-Connecting-IP") || "unknown";
     const ip = await env.CLIENT_LIMIT.limit({ key: client });
-    if (!ip.success) return reply({ status: "limited" }, 429, { "Retry-After": "60" });
+    if (!ip.success) return respond({ status: "limited" }, 429, { "Retry-After": "60" });
     const site = await env.SITE_LIMIT.limit({ key: "personal-duaa" });
-    if (!site.success) return reply({ status: "limited" }, 429, { "Retry-After": "60" });
-    return reply(await generate(env, redactContactDetails(message), [...new Set(categories)], variation, fetchModel));
+    if (!site.success) return respond({ status: "limited" }, 429, { "Retry-After": "60" });
+    return respond(await generate(env, redactContactDetails(message), [...new Set(categories)], variation, fetchModel));
   } catch {
-    return reply({ status: "unavailable" }, 503);
+    return respond({ status: "unavailable" }, 503);
   }
 }
 

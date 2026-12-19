@@ -8,6 +8,9 @@ const resultArea = document.getElementById("personal-result");
 const crisis = document.getElementById("personal-crisis");
 const themes = document.getElementById("personal-themes");
 const favoritesKey = "douaaGeneratorFavorites";
+const apiEndpoint = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+  ? "/api/personal-duaa"
+  : "https://douaa-generator-api.serenior.workers.dev/api/personal-duaa";
 const selectedThemes = new Set();
 
 let busy = false;
@@ -72,7 +75,7 @@ window.loadDuaDatabase().then(({ categories }) => {
 async function requestDuaa(message, categories) {
   if (detectsCrisis(message)) return { status: "crisis" };
   try {
-    const response = await fetch("/api/personal-duaa", {
+    const response = await fetch(apiEndpoint, {
       method: "POST",
       body: JSON.stringify({ message: redactContactDetails(message), categories, variation }),
       headers: { "Content-Type": "application/json" },
