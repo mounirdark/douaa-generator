@@ -71,6 +71,13 @@ function updateForm() {
   input.removeAttribute("aria-invalid");
 }
 
+function setDictationState(listening) {
+  const label = listening ? "Arrêter la dictée" : "Dicter mon message";
+  voiceButton.setAttribute("aria-label", label);
+  voiceButton.setAttribute("title", label);
+  voiceButton.setAttribute("aria-pressed", String(listening));
+}
+
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (SpeechRecognition) {
   voiceButton.hidden = false;
@@ -85,8 +92,7 @@ if (SpeechRecognition) {
     recognition.interimResults = true;
     const startingText = input.value.trim();
     let finalTranscript = "";
-    voiceButton.textContent = "Arrêter la dictée";
-    voiceButton.setAttribute("aria-pressed", "true");
+    setDictationState(true);
     voiceStatus.textContent = "Je t’écoute…";
     recognition.onresult = (event) => {
       const finalParts = [];
@@ -114,16 +120,14 @@ if (SpeechRecognition) {
     };
     recognition.onend = () => {
       recognition = null;
-      voiceButton.textContent = "🎙 Dicter mon message";
-      voiceButton.setAttribute("aria-pressed", "false");
+      setDictationState(false);
       if (finalTranscript.trim()) voiceStatus.textContent = "Dictée ajoutée au message.";
     };
     try {
       recognition.start();
     } catch {
       recognition = null;
-      voiceButton.textContent = "🎙 Dicter mon message";
-      voiceButton.setAttribute("aria-pressed", "false");
+      setDictationState(false);
       voiceStatus.textContent = "Impossible de démarrer la dictée. Réessaie dans un instant.";
     }
   });

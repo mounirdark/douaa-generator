@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Composez gratuitement une invocation personnalisée à partir de thèmes comme le mariage, la famille, le travail, la santé, la protection ou le pardon.">
   <title>Douaa Generator — Générateur d’invocations personnalisées</title>
-  <link rel="stylesheet" href="./style.min.css?v=41">
+  <link rel="stylesheet" href="./style.min.css?v=42">
 
   <link rel="canonical" href="https://douaagenerator.fr/">
   <meta property="og:locale" content="fr_FR">
@@ -109,7 +109,12 @@
         <div class="personal-input-box">
           <textarea id="personal-message" rows="2" required aria-describedby="personal-privacy personal-voice-status" placeholder="Écris ici…"></textarea>
           <div class="personal-voice-controls">
-            <button id="personal-voice" class="secondary-button" type="button" hidden aria-pressed="false">🎙 Dicter mon message</button>
+            <button id="personal-voice" class="secondary-button" type="button" hidden aria-label="Dicter mon message" title="Dicter mon message" aria-pressed="false">
+              <svg class="personal-microphone-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+                <path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8"></path>
+              </svg>
+            </button>
           </div>
         </div>
         <p id="personal-voice-status" role="status" aria-live="polite"></p>
@@ -205,7 +210,7 @@
 
   <script src="./menu.min.js?v=23"></script>
   <script src="./app.min.js?v=36"></script>
-  <script type="module" src="./personal-duaa.mjs?v=9"></script>
+  <script type="module" src="./personal-duaa.mjs?v=10"></script>
   <script src="/analytics.min.js?v=2"></script>
 </body>
 </html>
