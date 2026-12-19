@@ -233,9 +233,9 @@ function favoriteButton(result) {
   return button;
 }
 
-function renderSources(related, library) {
+function renderSources(related, library, heading = "Invocations de la bibliothèque") {
   const section = el("section", "", "personal-sources");
-  section.append(el("h3", "Invocations de la bibliothèque"));
+  section.append(el("h3", heading));
   const labels = new Map((library?.categories || []).map(({ id, label }) => [id, label]));
   for (const dua of related) {
     const card = el("article", "", "personal-card");
@@ -263,7 +263,7 @@ function renderSources(related, library) {
   return section;
 }
 
-function render(response, library, message, categories) {
+function render(response, library, message, categories, focus = true) {
   const duas = library?.duas || [];
   const keywordMatches = rankDuas(duas, message, categories).map(({ id }) => id);
   const relatedIds = response.status === "ok"
@@ -301,9 +301,12 @@ function render(response, library, message, categories) {
     const unclear = response.status === "unclear";
     const limited = response.status === "limited";
     const fallback = response.status === "fallback";
-    card.append(el("h3", unclear ? "Quelques mots de plus ?" : fallback ? "Des invocations pour t’accompagner" : "La génération personnalisée est indisponible"));
+    const searching = response.status === "searching";
+    card.append(el("h3", unclear ? "Quelques mots de plus ?" : searching || fallback ? "Des invocations pour t’accompagner" : "La génération personnalisée est indisponible"));
     card.append(el("p", unclear
       ? "Tu peux dire en quelques mots ce que tu ressens ou ce que tu aimerais demander à Allah."
+      : searching
+        ? "Je prépare une douaa personnalisée en arrière-plan. En attendant, voici les invocations de la bibliothèque qui correspondent à ton message."
       : fallback && related.length
         ? "La personnalisation est momentanément indisponible. Voici des invocations de la bibliothèque qui correspondent à ton message."
         : fallback
@@ -315,7 +318,7 @@ function render(response, library, message, categories) {
     const listen = speechButton(related.map(({ title, french }) => `${title}. ${french}`).join(". "));
     if (listen) controls.append(listen);
   }
-  if (response.status !== "unclear" && response.status !== "fallback") {
+  if (response.status !== "unclear" && response.status !== "fallback" && response.status !== "searching") {
     controls.append(action(response.status === "ok" ? "Générer une autre douaa" : "Réessayer", () => {
       if (busy) return;
       if (response.status === "ok") variation = Math.min(variation + 1, 10000);
@@ -323,10 +326,13 @@ function render(response, library, message, categories) {
     }));
   }
   controls.append(action("Modifier mon message", () => input.focus()));
-  if (response.status !== "ok" && response.status !== "fallback") controls.append(link("Utiliser le générateur par catégories", "#douaa-par-categories"));
+  if (response.status !== "ok" && response.status !== "fallback" && response.status !== "searching") controls.append(link("Utiliser le générateur par catégories", "#douaa-par-categories"));
   card.append(controls);
   resultArea.append(card);
-  if (related.length) {
+  const visibleSources = response.status === "searching" ? related.slice(0, 1) : [];
+  const additionalSources = response.status === "searching" ? related.slice(1) : related;
+  if (visibleSources.length) resultArea.append(renderSources(visibleSources, library, "Une invocation adaptée"));
+  if (additionalSources.length) {
     const sourceToggle = action("Voir plus de douaas", () => {
       const expanded = sourceToggle.getAttribute("aria-expanded") !== "true";
       sourceToggle.setAttribute("aria-expanded", String(expanded));
@@ -339,11 +345,12 @@ function render(response, library, message, categories) {
     const sourceContainer = el("div", "", "personal-more-duas");
     sourceContainer.id = "personal-more-duas-content";
     sourceContainer.hidden = true;
-    sourceContainer.append(renderSources(related, library));
+    sourceContainer.append(renderSources(additionalSources, library,
+      visibleSources.length ? "Autres invocations de la bibliothèque" : "Invocations de la bibliothèque"));
     resultArea.append(sourceToggle, sourceContainer);
   }
   resultArea.hidden = false;
-  focusResult();
+  if (focus) focusResult();
 }
 
 input.addEventListener("input", formChanged);
@@ -354,6 +361,12 @@ form.addEventListener("submit", async (event) => {
   if (!message) {
     status.textContent = "Écris quelques mots pour commencer.";
     input.focus();
+    return;
+  }
+  if (detectsCrisis(message)) {
+    status.textContent = "";
+    crisis.hidden = false;
+    crisis.focus();
     return;
   }
 
@@ -368,7 +381,17 @@ form.addEventListener("submit", async (event) => {
   const categories = [...selectedThemes];
 
   try {
-    const response = await requestDuaa(message, categories);
+    const generation = requestDuaa(message, categories);
+    const library = await window.loadDuaDatabase().catch(() => null);
+    if (requestRevision !== revision) return;
+    const matchedIds = rankDuas(library?.duas || [], message, categories).slice(0, 3).map(({ id }) => id);
+    if (matchedIds.length) {
+      status.textContent = "";
+      render({ status: "searching", related: matchedIds }, library, message, categories, false);
+    } else {
+      status.textContent = "Je prépare ta douaa personnalisée…";
+    }
+    const response = await generation;
     if (requestRevision !== revision) return;
     if (response.status === "crisis") {
       status.textContent = "";
@@ -376,8 +399,6 @@ form.addEventListener("submit", async (event) => {
       crisis.focus();
       return;
     }
-    const library = await window.loadDuaDatabase().catch(() => null);
-    if (requestRevision !== revision) return;
     status.textContent = "";
     render(response, library, message, categories);
   } finally {
