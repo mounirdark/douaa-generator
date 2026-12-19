@@ -4,6 +4,8 @@ const form = document.getElementById("personal-form");
 const input = document.getElementById("personal-message");
 const submit = document.getElementById("personal-submit");
 const status = document.getElementById("personal-status");
+const progress = document.getElementById("personal-progress");
+const progressMessage = document.getElementById("personal-progress-message");
 const resultArea = document.getElementById("personal-result");
 const crisis = document.getElementById("personal-crisis");
 const themes = document.getElementById("personal-themes");
@@ -19,6 +21,7 @@ let busy = false;
 let variation = 0;
 let revision = 0;
 let recognition = null;
+let progressTimer = null;
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -69,6 +72,18 @@ function updateForm() {
   submit.disabled = busy || !input.value.trim();
   voiceButton.disabled = busy;
   input.removeAttribute("aria-invalid");
+}
+
+function showProgress(message) {
+  progress.hidden = false;
+  progressMessage.textContent = message;
+}
+
+function hideProgress() {
+  progress.hidden = true;
+  progressMessage.textContent = "";
+  clearTimeout(progressTimer);
+  progressTimer = null;
 }
 
 function setDictationState(listening) {
@@ -144,6 +159,7 @@ function formChanged() {
   resultArea.replaceChildren();
   crisis.hidden = true;
   status.textContent = "";
+  hideProgress();
   updateForm();
 }
 
@@ -175,17 +191,19 @@ async function requestDuaa(message, categories) {
       signal: AbortSignal.timeout(50000)
     });
     if (response.status === 429) return { status: "limited" };
-    if (!response.ok) return { status: "unavailable" };
+    if (!response.ok) return { status: response.status >= 500 ? "server_error" : "request_error" };
     const data = await response.json();
     if (["crisis", "unclear"].includes(data?.status)) return data;
     if (data?.status === "fallback" && Array.isArray(data.related) && data.related.every((id) => typeof id === "string") &&
         Array.isArray(data.related_duas) && data.related_duas.every((dua) => dua && typeof dua.id === "string")) return data;
     if (data?.status === "ok" && [data.title, data.empathy, data.prayer].every((part) => typeof part === "string" && part.trim()) &&
         Array.isArray(data.related) && data.related.every((id) => typeof id === "string")) return data;
-  } catch {
+  } catch (error) {
     // The local library remains available if the request times out or fails.
+    if (error?.name === "TimeoutError" || error?.name === "AbortError") return { status: "timeout" };
+    return { status: error?.name === "SyntaxError" ? "server_error" : "network_error" };
   }
-  return { status: "unavailable" };
+  return { status: "server_error" };
 }
 
 function focusResult() {
@@ -306,17 +324,36 @@ function render(response, library, message, categories, focus = true) {
     const limited = response.status === "limited";
     const fallback = response.status === "fallback";
     const searching = response.status === "searching";
-    card.append(el("h3", unclear ? "Quelques mots de plus ?" : searching || fallback ? "Des invocations pour t’accompagner" : "La génération personnalisée est indisponible"));
-    card.append(el("p", unclear
-      ? "Tu peux dire en quelques mots ce que tu ressens ou ce que tu aimerais demander à Allah."
-      : searching
-        ? "Je prépare une douaa personnalisée en arrière-plan. En attendant, voici les invocations de la bibliothèque qui correspondent à ton message."
-      : fallback && related.length
+    let heading = "La génération personnalisée est indisponible";
+    let message = "Tu peux réessayer ou utiliser le générateur par catégories.";
+    if (unclear) {
+      heading = "Quelques mots de plus ?";
+      message = "Tu peux dire en quelques mots ce que tu ressens ou ce que tu aimerais demander à Allah.";
+    } else if (searching) {
+      heading = "Des invocations pour t’accompagner";
+      message = "Je prépare une douaa personnalisée en arrière-plan. En attendant, voici les invocations de la bibliothèque qui correspondent à ton message.";
+    } else if (fallback) {
+      heading = "Des invocations pour t’accompagner";
+      message = related.length
         ? "La personnalisation est momentanément indisponible. Voici des invocations de la bibliothèque qui correspondent à ton message."
-        : fallback
-          ? "La personnalisation est momentanément indisponible. Tu peux explorer la bibliothèque ou utiliser le générateur par catégories."
-          : limited ? "Tu peux réessayer dans une minute ou utiliser le générateur par catégories."
-            : "Tu peux réessayer ou utiliser le générateur par catégories."));
+        : "La personnalisation est momentanément indisponible. Tu peux explorer la bibliothèque ou utiliser le générateur par catégories.";
+    } else if (limited) {
+      heading = "La génération est temporairement limitée";
+      message = "Trop de demandes ont été envoyées. Réessaie dans une minute; les invocations pertinentes restent disponibles ci-dessous.";
+    } else if (response.status === "timeout") {
+      heading = "La génération a pris trop de temps";
+      message = "La requête a expiré. Les invocations pertinentes restent disponibles ci-dessous; tu peux réessayer.";
+    } else if (response.status === "network_error") {
+      heading = "Connexion au service impossible";
+      message = "Vérifie ta connexion puis réessaie. Les invocations pertinentes restent disponibles ci-dessous.";
+    } else if (response.status === "request_error") {
+      heading = "La requête n’a pas pu être traitée";
+      message = "Réessaie dans un instant. Les invocations pertinentes restent disponibles ci-dessous.";
+    } else if (response.status === "server_error") {
+      heading = "Le service IA a rencontré une erreur";
+      message = "Les invocations pertinentes restent disponibles ci-dessous. Tu peux réessayer dans un instant.";
+    }
+    card.append(el("h3", heading), el("p", message));
   }
   if (response.status === "fallback" && related.length) {
     const listen = speechButton(related.map(({ title, french }) => `${title}. ${french}`).join(". "));
@@ -380,7 +417,11 @@ form.addEventListener("submit", async (event) => {
   resultArea.hidden = true;
   resultArea.replaceChildren();
   crisis.hidden = true;
-  status.textContent = "Nous cherchons les mots qui correspondent à ce que tu ressens…";
+  status.textContent = "";
+  showProgress("Recherche des invocations pertinentes…");
+  progressTimer = setTimeout(() => {
+    progressMessage.textContent = "La génération prend plus de temps que prévu; les invocations affichées restent consultables.";
+  }, 10000);
   const requestRevision = revision;
   const categories = [...selectedThemes];
 
@@ -390,13 +431,14 @@ form.addEventListener("submit", async (event) => {
     if (requestRevision !== revision) return;
     const matchedIds = rankDuas(library?.duas || [], message, categories).slice(0, 3).map(({ id }) => id);
     if (matchedIds.length) {
-      status.textContent = "";
+      progressMessage.textContent = "Rédaction de ta douaa personnalisée…";
       render({ status: "searching", related: matchedIds }, library, message, categories, false);
     } else {
-      status.textContent = "Je prépare ta douaa personnalisée…";
+      progressMessage.textContent = "Rédaction de ta douaa personnalisée…";
     }
     const response = await generation;
     if (requestRevision !== revision) return;
+    hideProgress();
     if (response.status === "crisis") {
       status.textContent = "";
       crisis.hidden = false;
@@ -406,6 +448,7 @@ form.addEventListener("submit", async (event) => {
     status.textContent = "";
     render(response, library, message, categories);
   } finally {
+    hideProgress();
     busy = false;
     submit.textContent = "Générer ma douaa";
     updateForm();

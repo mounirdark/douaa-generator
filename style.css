@@ -3708,6 +3708,9 @@ body[data-theme-id] .theme-dua-source { font-size: 0.875rem; }
 #personal-voice-status { color: var(--text-soft); font-size: .875rem; }
 #personal-voice-status:empty { display: none; }
 #personal-voice-status:not(:empty) { margin: -4px 0 10px; }
+.personal-progress { display: flex; gap: 12px; align-items: center; margin: 12px 0; color: var(--text-soft); font-size: .9rem; }
+.personal-progress[hidden] { display: none; }
+.personal-progress progress { width: min(34%, 150px); height: 8px; border: 0; border-radius: 999px; accent-color: var(--primary); }
 
 .personal-input-meta,
 .personal-actions {
