@@ -78,7 +78,7 @@ async function generate(env, message, categories, variation, fetchModel) {
   const endpoint = usingOpenRouter
     ? "https://openrouter.ai/api/v1/responses"
     : "https://api.openai.com/v1/responses";
-  const candidates = rankDuas(sources, message, categories).slice(0, 8);
+  const candidates = rankDuas(sources, message, categories).slice(0, 12);
   const candidateIds = new Set(candidates.map(({ id }) => id));
   const catalog = candidates.map(({ id, title, categories: themes, situations }) => ({
     id, title, themes, situations

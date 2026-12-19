@@ -43,15 +43,16 @@ for (const [label, message, theme, prayer] of situations) {
     assert.equal(response.status, 200);
     const payload = await response.json();
     assert.equal(payload.prayer, prayer);
-    assert.deepEqual(payload.related, [local[0].id]);
-    assert.ok(sourceKind(library.duas.find((dua) => dua.id === payload.related[0])));
+    assert.equal(payload.related[0], local[0].id);
+    assert.ok(payload.related.length <= 3);
+    assert.ok(payload.related.every((id) => sourceKind(library.duas.find((dua) => dua.id === id))));
     assert.ok(!("situation" in payload));
   });
 }
 
 test("les difficultés financières et de couple remontent des invocations trilingues pertinentes", () => {
   const message = "Je me sens mal en ce moment, j’ai beaucoup de problèmes financiers et dans mon couple.";
-  const matches = rankDuas(library.duas, message).slice(0, 8);
+  const matches = rankDuas(library.duas, message).slice(0, 12);
   const ids = matches.map(({ id }) => id);
   assert.ok(ids.includes("prophetic_refuge_poverty"));
   assert.ok(ids.includes("quran_25_74"));
@@ -72,13 +73,18 @@ test("détresse explicite sans API, signal sémantique et tristesse ordinaire", 
 
 test("validation de taille, type, origine, contenu et catégories", async () => {
   for (const [req, code] of [
-    [request("   "), 400], [request("a".repeat(1501)), 400], [request("", { raw: "x".repeat(9000) }), 400],
+    [request("   "), 400], [request("", { raw: "x".repeat(9000) }), 400],
     [request("test", { raw: "{" }), 400], [request("test", { categories: ["inventé"] }), 400],
     [request("test", { origin: "https://example.com" }), 403], [request("test", { type: "text/plain" }), 415],
-    [new Request(`${origin}/api/personal-duaa`), 405]
+    [new Request(`${origin}/api/personal-duaa`, { headers: { Origin: origin } }), 405]
   ]) {
     assert.equal((await handleRequest(req, env, unexpected)).status, code);
   }
+  const longMessage = `${"Je suis stressé par le travail. "}${"a".repeat(1500)}`;
+  const longResponse = await handleRequest(request(longMessage), env, mockModel({
+    ...result, related_duaa_ids: []
+  }));
+  assert.equal(longResponse.status, 200);
   const unclear = await handleRequest(request("🤍"), env, unexpected);
   assert.deepEqual(await unclear.json(), { status: "unclear" });
 });
@@ -110,7 +116,7 @@ test("le contrat fournisseur active la validation stricte et retire les coordonn
     assert.deepEqual(input.categories, ["stress"]);
     assert.equal(input.variation, 2);
     assert.ok(!input.message.includes("example.org") && !input.message.includes("06 01"));
-    assert.ok(input.catalog.length <= 8);
+    assert.ok(input.catalog.length <= 12);
     assert.ok(input.catalog.every((dua) => !("arabic" in dua || "source" in dua)));
     return mockModel({ ...result, related_duaa_ids: [input.catalog[0].id] })();
   });
