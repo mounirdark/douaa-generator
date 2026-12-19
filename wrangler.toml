@@ -1,0 +1,24 @@
+name = "douaa-generator-api"
+main = "api/personal-duaa.mjs"
+compatibility_date = "2026-10-01"
+workers_dev = false
+preview_urls = false
+
+routes = [{ pattern = "douaagenerator.fr/api/personal-duaa*", zone_name = "douaagenerator.fr" }]
+
+[vars]
+SITE_ORIGIN = "https://douaagenerator.fr"
+OPENAI_MODEL = "gpt-5-mini"
+
+[observability]
+enabled = false
+
+[[ratelimits]]
+name = "CLIENT_LIMIT"
+namespace_id = "91641"
+simple = { limit = 5, period = 60 }
+
+[[ratelimits]]
+name = "SITE_LIMIT"
+namespace_id = "91642"
+simple = { limit = 60, period = 60 }

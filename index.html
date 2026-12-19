@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Composez gratuitement une invocation personnalisée à partir de thèmes comme le mariage, la famille, le travail, la santé, la protection ou le pardon.">
   <title>Douaa Generator — Générateur d’invocations personnalisées</title>
-  <link rel="stylesheet" href="./style.min.css?v=36">
+  <link rel="stylesheet" href="./style.min.css?v=37">
 
   <link rel="canonical" href="https://douaagenerator.fr/">
   <meta property="og:locale" content="fr_FR">
@@ -102,11 +102,38 @@
   </header>
 
   <main class="container">
-    <section class="panel selection-panel" aria-labelledby="selection-title">
+    <section id="douaa-personnalisee" class="panel personal-panel" aria-labelledby="personal-title">
+      <h2 id="personal-title">Comment te sens-tu ? <span aria-hidden="true">🤍</span></h2>
+      <p class="panel-description" id="personal-intro">Tu peux exprimer ici ce que tu ressens, ce que tu traverses ou ce que tu aimerais confier à Allah. Nous t’aiderons à trouver les mots pour ton invocation.</p>
+      <form id="personal-form" autocomplete="off">
+        <label for="personal-message">Ce que tu aimerais confier</label>
+        <textarea id="personal-message" rows="4" required aria-describedby="personal-privacy personal-count" placeholder="Je me sens triste, je suis inquiet pour mon avenir, je traverse une période difficile… Tu peux écrire librement ce que tu ressens."></textarea>
+        <button id="personal-submit" class="primary-button" type="submit" disabled>✨ Générer ma douaa avec l’IA</button>
+        <div class="personal-input-meta">
+          <p id="personal-privacy">Ton message est utilisé pour générer une invocation personnalisée. Évite de partager des informations permettant de t’identifier. <a href="/confidentialite/#generation-ia">Confidentialité</a></p>
+          <span id="personal-count"></span>
+        </div>
+        <fieldset id="personal-themes" hidden>
+          <legend>Thèmes facultatifs</legend>
+          <div class="personal-actions"></div>
+        </fieldset>
+        <noscript><p>Active JavaScript pour générer une invocation sur cette page, ou parcours la <a href="/bibliotheque/">bibliothèque</a>.</p></noscript>
+      </form>
+      <p id="personal-status" role="status"></p>
+      <div id="personal-result" hidden></div>
+      <div id="personal-crisis" class="personal-card personal-crisis" tabindex="-1" hidden>
+        <h3>Tu peux demander de l’aide maintenant</h3>
+        <p>Ce que tu traverses mérite d’être pris au sérieux. Contacte dès maintenant une personne de confiance et, si tu le peux, demande-lui de rester avec toi.</p>
+        <p>En France, si tu es en danger immédiat ou si tu t’es déjà fait du mal, appelle le <a href="tel:15">15</a> ou le <a href="tel:112">112</a>. Si tu as des pensées suicidaires, tu peux appeler le <a href="tel:3114?oai_link_source=model_response_hotline">3114</a>. Si tu es ailleurs, appelle les services d’urgence de ton pays en cas de danger immédiat.</p>
+      </div>
+    </section>
+    <p class="personal-divider">Ou préfères-tu choisir toi-même les thèmes de ton invocation ?</p>
+
+    <section id="douaa-par-categories" class="panel selection-panel" aria-labelledby="selection-title">
       <div class="panel-heading">
         <div>
           <p class="step-label"><span>01</span> Votre intention</p>
-          <h2 id="selection-title">Choisissez vos intentions</h2>
+          <h2 id="selection-title">Générer ma douaa par catégories</h2>
         </div>
         <span id="selectionCount" class="selection-count">0 sélection</span>
       </div>
@@ -116,15 +143,11 @@
         Le générateur assemble des textes de notre bibliothèque : une douaa par thème, accompagnée d’une louange, d’une prière sur le Prophète ﷺ et d’une clôture.
       </p>
 
+      <div id="categoriesGrid" class="categories-grid"></div>
+
       <button id="generateBtn" class="primary-button" type="button" disabled>
         <span>Générer mon invocation</span>
         <span aria-hidden="true">✦</span>
-      </button>
-
-      <div id="categoriesGrid" class="categories-grid"></div>
-
-      <button id="generateBottomBtn" class="primary-button" type="button" disabled>
-        <span>Générer mon invocation</span>
       </button>
       <p class="loading-message">Vous pourrez parcourir les douaas de chaque thème avec les flèches, puis copier toute l’invocation avec les textes choisis.</p>
 
@@ -177,7 +200,8 @@
   </footer>
 
   <script src="./menu.min.js?v=23"></script>
-  <script src="./app.min.js?v=35"></script>
+  <script src="./app.min.js?v=36"></script>
+  <script type="module" src="./personal-duaa.mjs?v=1"></script>
   <script src="/analytics.min.js?v=2"></script>
 </body>
 </html>

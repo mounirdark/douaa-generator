@@ -10,8 +10,11 @@
     "build:assets": "node scripts/build.cjs",
     "build:pages": "node scripts/prerender.cjs",
     "test:seo": "node scripts/test-seo.cjs",
+    "test:themes": "node scripts/test-theme-content.cjs",
     "seo:search-console": "python3 scripts/analyze-search-console.py",
-    "build:pdf": "node scripts/prerender.cjs --pdf-only"
+    "build:pdf": "node scripts/prerender.cjs --pdf-only",
+    "dev": "node --env-file-if-exists=.env scripts/serve-personal-duaa.mjs",
+    "test:personal-duaa": "node --test scripts/test-personal-duaa.mjs"
   },
   "devDependencies": {
     "terser": "5.51.2",

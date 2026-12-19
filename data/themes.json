@@ -1,9 +1,9 @@
 {
   "mariage": {
-    "pageTitle": "Mariage en Islam",
-    "summary": "Douaas pour se marier, faire l’istikhâra, demander la baraka dans le couple et construire un foyer fondé sur l’affection, la miséricorde et la foi.",
+    "pageTitle": "Douaas pour le mariage et la vie de couple",
+    "summary": "Invocations pour un projet de mariage, la vie de couple et la descendance, avec leur nature et leur source.",
     "seoTitle": "Douaa mariage : invocations pour se marier et préserver son couple",
-    "seoDescription": "Découvrez les douaas du mariage en arabe, phonétique et français : trouver un époux ou une épouse, istikhâra, baraka, couple, descendance et félicitations.",
+    "seoDescription": "Retrouvez les invocations pour un projet de mariage et la vie de couple : arabe, phonétique, français, sources et repères sur l’istikhara.",
     "quickLinks": [
       {
         "label": "Trouver un époux ou une épouse",
@@ -27,14 +27,14 @@
       }
     ],
     "introduction": {
-      "title": "Le mariage, une union fondée sur la tranquillité et la miséricorde",
+      "title": "Comprendre la portée des textes",
       "paragraphs": [
-        "En Islam, le mariage n’est pas seulement une célébration : c’est un engagement dans lequel chacun cherche à protéger l’autre, à agir avec bienveillance et à construire un foyer qui rapproche d’Allah. Le Coran présente l’affection, la miséricorde et la tranquillité comme des signes placés entre les époux.",
-        "Cette page commence volontairement par les invocations, afin que vous trouviez rapidement la douaa correspondant à votre situation. Certaines sont directement rapportées du Coran ou de la Sunna. D’autres sont des invocations générales dont le sens convient au mariage ; leur nature est indiquée clairement afin de ne pas attribuer au Prophète ﷺ une formule qu’il n’a pas enseignée.",
-        "L’invocation accompagne les démarches licites : se renseigner sur le caractère et la religion d’une personne, consulter des proches de confiance, accomplir l’istikhâra lorsqu’un choix concret se présente, puis avancer avec confiance en Allah. Aucune formule ne garantit à elle seule un mariage ni un résultat précis."
+        "Vous préparez un mariage ou souhaitez invoquer pour votre couple ? Retrouvez les textes selon votre besoin : projet de mariage, décision, vie commune ou descendance. Chaque carte indique sa source et distingue les formulations personnelles des textes rapportés.",
+        "Un regroupement thématique facilite la lecture : il ne change ni le contexte d’origine d’un texte ni les circonstances de récitation indiquées dans sa source.",
+        "Les références sont reproduites telles qu’elles figurent dans la bibliothèque. Une mention générale de la Sunna ne fournit pas, à elle seule, une référence précise à un recueil et à un numéro de hadith."
       ]
     },
-    "duaIntroduction": "Retrouvez ici les principales invocations liées au mariage. Elles sont regroupées selon le besoin : chercher un conjoint, prendre une décision, demander la sérénité du foyer, traverser une difficulté ou demander une descendance.",
+    "duaIntroduction": "",
     "duaGroups": [
       {
         "id": "trouver-conjoint",
@@ -94,6 +94,14 @@
         "duaIds": [
           "linvocation_de_benediction_pour_les_maries"
         ]
+      },
+      {
+        "id": "douaas-complementaires",
+        "title": "Autre invocation de portée générale",
+        "duaIds": [
+          "prophetic_guidance_piety_chastity"
+        ],
+        "description": "Cette invocation complète la lecture ; elle n’est pas présentée comme une formule propre au mariage."
       }
     ],
     "quran": [
@@ -220,6 +228,10 @@
         "question": "Peut-on faire une douaa pour sauver son mariage ?",
         "answer": "Oui, on peut demander à Allah la réconciliation, la guidance et l’amélioration du foyer. Cette invocation doit s’accompagner de l’arrêt des torts, d’un dialogue honnête et, si nécessaire, d’une médiation. Une personne exposée à la violence ne doit pas être invitée à rester en danger au nom de la patience.",
         "source": "Coran 4:35 ; conseil pratique de sécurité."
+      },
+      {
+        "question": "Comment reconnaître une formulation personnelle sur cette page ?",
+        "answer": "Lisez la ligne « Source » de la carte. Lorsqu’elle indique « Formulation générale », le texte est présenté comme une formulation personnelle, et non comme une parole prophétique. Le lien vers la fiche permet de retrouver les informations disponibles."
       }
     ],
     "related": [
@@ -251,7 +263,7 @@
     "labels": {
       "introductionEyebrow": "Comprendre le thème Mariage en Islam",
       "duasEyebrow": "Réponse directe à votre recherche",
-      "duasTitle": "Les douaas",
+      "duasTitle": "Les invocations selon votre situation",
       "quranEyebrow": "Pour approfondir",
       "quranTitle": "Ce que dit le Coran",
       "sunnahEyebrow": "Pour approfondir",
@@ -262,7 +274,16 @@
       "faqTitle": "Questions fréquentes",
       "relatedEyebrow": "Continuer votre lecture",
       "relatedTitle": "Voir aussi"
-    }
+    },
+    "editorialSelection": true,
+    "introductionAfterDuas": true,
+    "duaTitles": {
+      "akhirah_2_201": "Douaa Rabbana atina : bien ici-bas et dans l’au-delà",
+      "guidance_3_8": "Douaa pour ne pas dévier après avoir été guidé",
+      "quran_3_38": "Douaa pour demander une bonne descendance",
+      "quran_21_89": "Douaa de Zakariya pour demander une descendance"
+    },
+    "generatorLabel": "Ouvrir le générateur"
   },
   "protection": {
     "pageTitle": "Protection en Islam : douaas contre le mal",
@@ -1798,120 +1819,144 @@
       }
     },
     "guerison": {
-      "pageTitle": "Guérison en Islam : douaas et soins",
-      "summary": "Invocations authentiques pour demander la guérison, accompagnées d’un rappel clair sur la recherche de soins médicaux.",
-      "seoTitle": "Douaa pour la guérison et la santé",
-      "seoDescription": "Invocations authentiques pour demander la guérison, accompagnées d’un rappel clair sur la recherche de soins médicaux.",
-      "quickLinks": [
-        {
-          "label": "Les douaas",
-          "target": "douaas"
-        },
-        {
-          "label": "Ce que dit le Coran",
-          "target": "coran"
-        },
-        {
-          "label": "Questions fréquentes",
-          "target": "faq"
-        }
-      ],
-      "introduction": {
-        "title": "Guérison en Islam : douaas et soins",
-        "paragraphs": [
-          "Invocations authentiques pour demander la guérison, accompagnées d’un rappel clair sur la recherche de soins médicaux.",
-          "Cette page distingue les versets du Coran, les hadiths authentiques et les formulations générales. Aucune formule ne garantit à elle seule un résultat précis.",
-          "L’invocation accompagne les actes responsables, les démarches licites et, lorsque nécessaire, le recours à des personnes compétentes."
-        ]
+    "pageTitle": "Guérison en Islam : douaas et soins",
+    "summary": "Invocations pour demander la guérison et traverser la maladie. Elles accompagnent les soins, sans promesse de résultat.",
+    "seoTitle": "Douaa pour la guérison et la santé",
+    "seoDescription": "Retrouvez les invocations pour demander la guérison : arabe, phonétique, français et références, avec des repères pour accompagner les soins.",
+    "quickLinks": [
+      {
+        "label": "Les invocations",
+        "target": "douaas"
       },
-      "duaIntroduction": "Les invocations sont regroupées depuis la bibliothèque. Consultez la nature et la source de chaque texte.",
-      "duaGroups": [
-        {
-          "id": "douaas",
-          "icon": "✦",
-          "title": "Douaas : Guérison en Islam ",
-          "description": "Textes en arabe, phonétique et français, avec leur source.",
-          "duaIds": [
-            "ayyub_21_83",
-            "healing_prophetic"
-          ]
-        }
-      ],
-      "quran": [
-        {
-          "title": "L’épreuve d’Ayyoub",
-          "quote": "Le mal m’a touché, et Tu es le plus Miséricordieux.",
-          "explanation": "Ayyoub expose son épreuve à Allah avec humilité et espérance.",
-          "source": "Coran 21:83."
-        }
-      ],
-      "sunnah": [
-        {
-          "title": "Demander la guérison",
-          "quote": "Ô Seigneur des hommes, éloigne le mal et guéris, car Tu es Celui qui guérit.",
-          "explanation": "Cette invocation prophétique accompagne la recherche de soins.",
-          "source": "Sahih al-Bukhari 5743 ; Sahih Muslim 2191."
-        }
-      ],
-      "advice": [
-        {
-          "title": "Associer la douaa aux bonnes actions",
-          "text": "Invoquez avec confiance tout en accomplissant les démarches licites adaptées à votre situation.",
-          "source": "Coran 21:83. Sahih al-Bukhari 5743 ; Sahih Muslim 2191."
-        },
-        {
-          "title": "Éviter les promesses sans preuve",
-          "text": "Ne transformez pas une formule libre en rituel obligatoire et n’attribuez aucun résultat garanti à une récitation.",
-          "source": "Sahih al-Bukhari 2697 ; Sahih Muslim 1718."
-        }
-      ],
-      "faq": [
-        {
-          "question": "Quelle douaa réciter pour le thème « Guérison en Islam  » ?",
-          "answer": "Choisissez parmi les invocations référencées sur cette page selon votre situation et lisez leur traduction afin d’en comprendre le sens.",
-          "source": "Sources indiquées sur chaque fiche."
-        },
-        {
-          "question": "Existe-t-il un nombre obligatoire de répétitions ?",
-          "answer": "Uniquement lorsqu’un nombre est explicitement établi dans une source authentique. Sinon, aucun chiffre ne doit être présenté comme une règle religieuse.",
-          "source": "Sahih al-Bukhari 2697 ; Sahih Muslim 1718."
-        },
-        {
-          "question": "La douaa remplace-t-elle les démarches concrètes ?",
-          "answer": "Non. L’invocation accompagne les actes responsables, les conseils fiables et les aides professionnelles nécessaires.",
-          "source": "Sahih Muslim 2664."
-        }
-      ],
-      "related": [
-        {
-          "id": "patience",
-          "label": "Patience"
-        },
-        {
-          "id": "tristesse",
-          "label": "Tristesse"
-        },
-        {
-          "id": "protection",
-          "label": "Protection"
-        }
-      ],
-      "labels": {
-        "introductionEyebrow": "Comprendre ce thème",
-        "duasEyebrow": "Réponse directe à votre recherche",
-        "duasTitle": "Les douaas",
-        "quranEyebrow": "Sources coraniques",
-        "quranTitle": "Ce que dit le Coran",
-        "sunnahEyebrow": "Hadiths authentiques",
-        "sunnahTitle": "Ce que dit la Sunna",
-        "adviceEyebrow": "Mettre les enseignements en pratique",
-        "adviceTitle": "Conseils pratiques",
-        "faqEyebrow": "Questions fréquentes",
-        "faqTitle": "Questions fréquentes",
-        "relatedEyebrow": "Continuer votre lecture",
-        "relatedTitle": "Voir aussi"
+      {
+        "label": "Comprendre les textes",
+        "target": "reperes-lecture"
+      },
+      {
+        "label": "Questions fréquentes",
+        "target": "faq"
       }
+    ],
+    "introduction": {
+      "title": "Comprendre la portée des textes",
+      "paragraphs": [
+        "Retrouvez les textes de la bibliothèque pour demander la guérison et traverser la maladie. Les invocations liées au malade sont distinguées des textes plus généraux dans l’épreuve. L’invocation accompagne les soins ; cette page ne promet aucun résultat médical.",
+        "Un regroupement thématique facilite la lecture : il ne change ni le contexte d’origine d’un texte ni les circonstances de récitation indiquées dans sa source.",
+        "Les références sont reproduites telles qu’elles figurent dans la bibliothèque. Une mention générale de la Sunna ne fournit pas, à elle seule, une référence précise à un recueil et à un numéro de hadith."
+      ]
     },
+    "duaIntroduction": "",
+    "duaGroups": [
+      {
+        "id": "invocations-guerison",
+        "title": "Les invocations liées à la guérison",
+        "duaIds": [
+          "healing_prophetic",
+          "prophetic_healing_ruqya",
+          "prophetic_healing_seven_times"
+        ],
+        "description": "Consultez le contexte de chaque texte. Un nombre mentionné dans un texte ne doit pas être étendu aux autres invocations."
+      },
+      {
+        "id": "invocation-ayyoub",
+        "title": "L’invocation d’Ayyoub dans l’épreuve",
+        "duaIds": [
+          "ayyub_21_83"
+        ],
+        "description": "La fiche permet de retrouver la référence coranique et les informations disponibles sur le texte."
+      },
+      {
+        "id": "douaas-complementaires",
+        "title": "Autres invocations dans l’épreuve",
+        "duaIds": [
+          "quran_2_286_burden",
+          "prophetic_distress_tawhid",
+          "prophetic_distress_allah_rabbi",
+          "prophetic_calamity_reward",
+          "prophetic_refuge_poverty",
+          "prophetic_refuge_severe_trial"
+        ],
+        "description": "Ces textes ont une portée plus générale ; ils ne sont pas présentés comme des formules propres à une maladie."
+      }
+    ],
+    "quran": [
+      {
+        "title": "L’épreuve d’Ayyoub",
+        "quote": "Le mal m’a touché, et Tu es le plus Miséricordieux.",
+        "explanation": "Ayyoub expose son épreuve à Allah avec humilité et espérance.",
+        "source": "Coran 21:83."
+      }
+    ],
+    "sunnah": [
+      {
+        "title": "Demander la guérison",
+        "quote": "Ô Seigneur des hommes, éloigne le mal et guéris, car Tu es Celui qui guérit.",
+        "explanation": "Cette invocation prophétique accompagne la recherche de soins.",
+        "source": "Sahih al-Bukhari 5743 ; Sahih Muslim 2191."
+      }
+    ],
+    "advice": [
+      {
+        "title": "Associer la douaa aux bonnes actions",
+        "text": "Invoquez avec confiance tout en accomplissant les démarches licites adaptées à votre situation.",
+        "source": "Coran 21:83. Sahih al-Bukhari 5743 ; Sahih Muslim 2191."
+      },
+      {
+        "title": "Éviter les promesses sans preuve",
+        "text": "Ne transformez pas une formule libre en rituel obligatoire et n’attribuez aucun résultat garanti à une récitation.",
+        "source": "Sahih al-Bukhari 2697 ; Sahih Muslim 1718."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Par où commencer sur cette page ?",
+        "answer": "Le premier groupe présente les textes liés à la guérison. L’invocation d’Ayyoub et les textes de portée plus générale sont ensuite regroupés séparément pour faciliter la lecture."
+      },
+      {
+        "question": "Comment savoir si un texte concerne une visite au malade ?",
+        "answer": "Consultez le contexte de la fiche et sa référence. Le classement thématique ne suffit pas à établir à qui le texte s’adresse ou dans quelles circonstances il est rapporté."
+      },
+      {
+        "question": "Un nombre de répétitions s’applique-t-il à tous les textes ?",
+        "answer": "Non : cette page ne propose aucun nombre commun à la sélection. Lorsqu’un nombre figure dans un texte, il faut consulter sa référence et ses conditions d’usage ; il ne doit pas être transféré aux autres invocations."
+      }
+    ],
+    "related": [
+      {
+        "id": "patience",
+        "label": "Patience"
+      },
+      {
+        "id": "tristesse",
+        "label": "Tristesse"
+      },
+      {
+        "id": "protection",
+        "label": "Protection"
+      }
+    ],
+    "labels": {
+      "introductionEyebrow": "Repères de lecture",
+      "duasEyebrow": "Choisir un texte",
+      "duasTitle": "Les invocations et leur portée",
+      "quranEyebrow": "Sources coraniques",
+      "quranTitle": "Ce que dit le Coran",
+      "sunnahEyebrow": "Hadiths authentiques",
+      "sunnahTitle": "Ce que dit la Sunna",
+      "adviceEyebrow": "Mettre les enseignements en pratique",
+      "adviceTitle": "Conseils pratiques",
+      "faqEyebrow": "Questions fréquentes",
+      "faqTitle": "Questions fréquentes",
+      "relatedEyebrow": "Continuer votre lecture",
+      "relatedTitle": "Voir aussi"
+    },
+    "editorialSelection": true,
+    "introductionAfterDuas": true,
+    "duaTitles": {
+      "ayyub_21_83": "Douaa d’Ayyoub pour demander la guérison"
+    },
+    "generatorLabel": "Ouvrir le générateur"
+  },
     "guidance": {
       "pageTitle": "Guidance en Islam : douaas pour être guidé",
       "summary": "Invocations coraniques et prophétiques pour demander la droiture, la fermeté du cœur et de bons choix.",
@@ -2608,235 +2653,394 @@
       }
     },
     "rizq": {
-      "pageTitle": "Rizq en Islam : douaas pour une subsistance licite",
-      "summary": "Invocations pour demander une bonne subsistance, accompagnées de repères sur le travail, la confiance et le licite.",
-      "seoTitle": "Douaa pour le rizq et une subsistance licite",
-      "seoDescription": "Invocations pour demander une bonne subsistance, accompagnées de repères sur le travail, la confiance et le licite.",
-      "quickLinks": [
-        {
-          "label": "Les douaas",
-          "target": "douaas"
-        },
-        {
-          "label": "Ce que dit le Coran",
-          "target": "coran"
-        },
-        {
-          "label": "Questions fréquentes",
-          "target": "faq"
-        }
-      ],
-      "introduction": {
-        "title": "Rizq en Islam : douaas pour une subsistance licite",
-        "paragraphs": [
-          "Invocations pour demander une bonne subsistance, accompagnées de repères sur le travail, la confiance et le licite.",
-          "Cette page distingue les versets du Coran, les hadiths authentiques et les formulations générales. Aucune formule ne garantit à elle seule un résultat précis.",
-          "L’invocation accompagne les actes responsables, les démarches licites et, lorsque nécessaire, le recours à des personnes compétentes."
-        ]
+    "pageTitle": "Douaas pour le rizq et une subsistance licite",
+    "summary": "Trois textes pour exprimer un besoin et demander une subsistance licite, suivis d’invocations de portée générale.",
+    "seoTitle": "Douaa pour le rizq et une subsistance licite",
+    "seoDescription": "Invocations pour demander une subsistance licite, en arabe, phonétique et français, avec leurs sources et des repères pour comprendre chaque texte.",
+    "quickLinks": [
+      {
+        "label": "Les invocations",
+        "target": "douaas"
       },
-      "duaIntroduction": "Les invocations sont regroupées depuis la bibliothèque. Consultez la nature et la source de chaque texte.",
-      "duaGroups": [
-        {
-          "id": "douaas",
-          "icon": "✦",
-          "title": "Douaas : Rizq en Islam ",
-          "description": "Textes en arabe, phonétique et français, avec leur source.",
-          "duaIds": [
-            "musa_28_24",
-            "halal_sufficiency",
-            "beneficial_rizq"
-          ]
-        }
-      ],
-      "quran": [
-        {
-          "title": "Une issue et une subsistance",
-          "quote": "Allah lui donnera une issue favorable et lui accordera Ses dons par des voies inattendues.",
-          "explanation": "Le verset relie la conscience d’Allah, l’issue et la confiance.",
-          "source": "Coran 65:2-3."
-        }
-      ],
-      "sunnah": [
-        {
-          "title": "Manger du travail de ses mains",
-          "quote": "Nul n’a mangé meilleure nourriture que celle gagnée par le travail de ses mains.",
-          "explanation": "Le hadith valorise le travail licite et digne.",
-          "source": "Sahih al-Bukhari 2072."
-        }
-      ],
-      "advice": [
-        {
-          "title": "Associer la douaa aux bonnes actions",
-          "text": "Invoquez avec confiance tout en accomplissant les démarches licites adaptées à votre situation.",
-          "source": "Coran 65:2-3. Sahih al-Bukhari 2072."
-        },
-        {
-          "title": "Éviter les promesses sans preuve",
-          "text": "Ne transformez pas une formule libre en rituel obligatoire et n’attribuez aucun résultat garanti à une récitation.",
-          "source": "Sahih al-Bukhari 2697 ; Sahih Muslim 1718."
-        }
-      ],
-      "faq": [
-        {
-          "question": "Quelle douaa réciter pour le thème « Rizq en Islam  » ?",
-          "answer": "Choisissez parmi les invocations référencées sur cette page selon votre situation et lisez leur traduction afin d’en comprendre le sens.",
-          "source": "Sources indiquées sur chaque fiche."
-        },
-        {
-          "question": "Existe-t-il un nombre obligatoire de répétitions ?",
-          "answer": "Uniquement lorsqu’un nombre est explicitement établi dans une source authentique. Sinon, aucun chiffre ne doit être présenté comme une règle religieuse.",
-          "source": "Sahih al-Bukhari 2697 ; Sahih Muslim 1718."
-        },
-        {
-          "question": "La douaa remplace-t-elle les démarches concrètes ?",
-          "answer": "Non. L’invocation accompagne les actes responsables, les conseils fiables et les aides professionnelles nécessaires.",
-          "source": "Sahih Muslim 2664."
-        }
-      ],
-      "related": [
-        {
-          "id": "travail",
-          "label": "Travail"
-        },
-        {
-          "id": "commerce",
-          "label": "Commerce"
-        },
-        {
-          "id": "dettes",
-          "label": "Dettes"
-        }
-      ],
-      "labels": {
-        "introductionEyebrow": "Comprendre ce thème",
-        "duasEyebrow": "Réponse directe à votre recherche",
-        "duasTitle": "Les douaas",
-        "quranEyebrow": "Sources coraniques",
-        "quranTitle": "Ce que dit le Coran",
-        "sunnahEyebrow": "Hadiths authentiques",
-        "sunnahTitle": "Ce que dit la Sunna",
-        "adviceEyebrow": "Mettre les enseignements en pratique",
-        "adviceTitle": "Conseils pratiques",
-        "faqEyebrow": "Questions fréquentes",
-        "faqTitle": "Questions fréquentes",
-        "relatedEyebrow": "Continuer votre lecture",
-        "relatedTitle": "Voir aussi"
+      {
+        "label": "Comprendre les textes",
+        "target": "reperes-lecture"
+      },
+      {
+        "label": "Questions fréquentes",
+        "target": "faq"
       }
+    ],
+    "introduction": {
+      "title": "Comprendre la portée des textes",
+      "paragraphs": [
+        "Vous souhaitez exprimer un besoin matériel ou demander une subsistance licite ? Commencez par les trois textes présentés ci-dessous. Les autres invocations ont une portée plus générale : leur classement sur cette page ne les rend pas spécifiques à une difficulté financière.",
+        "Un regroupement thématique facilite la lecture : il ne change ni le contexte d’origine d’un texte ni les circonstances de récitation indiquées dans sa source.",
+        "Les références sont reproduites telles qu’elles figurent dans la bibliothèque. Une mention générale de la Sunna ne fournit pas, à elle seule, une référence précise à un recueil et à un numéro de hadith."
+      ]
     },
-    "tristesse": {
-      "pageTitle": "Tristesse en Islam : douaas dans la détresse",
-      "summary": "Invocations authentiques dans la tristesse et l’angoisse, avec un rappel sur l’aide humaine et médicale lorsque nécessaire.",
-      "seoTitle": "Douaa contre la tristesse, l’angoisse et la détresse",
-      "seoDescription": "Invocations authentiques dans la tristesse et l’angoisse, avec un rappel sur l’aide humaine et médicale lorsque nécessaire.",
-      "quickLinks": [
-        {
-          "label": "Les douaas",
-          "target": "douaas"
-        },
-        {
-          "label": "Ce que dit le Coran",
-          "target": "coran"
-        },
-        {
-          "label": "Questions fréquentes",
-          "target": "faq"
-        }
-      ],
-      "introduction": {
-        "title": "Tristesse en Islam : douaas dans la détresse",
-        "paragraphs": [
-          "Invocations authentiques dans la tristesse et l’angoisse, avec un rappel sur l’aide humaine et médicale lorsque nécessaire.",
-          "Cette page distingue les versets du Coran, les hadiths authentiques et les formulations générales. Aucune formule ne garantit à elle seule un résultat précis.",
-          "L’invocation accompagne les actes responsables, les démarches licites et, lorsque nécessaire, le recours à des personnes compétentes."
-        ]
+    "duaIntroduction": "",
+    "duaGroups": [
+      {
+        "id": "invocations-principales",
+        "title": "Exprimer un besoin et demander une subsistance licite",
+        "duaIds": [
+          "musa_28_24",
+          "halal_sufficiency",
+          "beneficial_rizq"
+        ],
+        "description": "Ces trois textes sont présentés avec leur traduction. Le classement ne leur attribue ni résultat garanti ni usage exclusivement financier."
       },
-      "duaIntroduction": "Les invocations sont regroupées depuis la bibliothèque. Consultez la nature et la source de chaque texte.",
-      "duaGroups": [
-        {
-          "id": "douaas",
-          "icon": "✦",
-          "title": "Douaas : Tristesse en Islam ",
-          "description": "Textes en arabe, phonétique et français, avec leur source.",
-          "duaIds": [
-            "debt_anxiety",
-            "ayyub_21_83",
-            "yunus_21_87"
-          ]
-        }
-      ],
-      "quran": [
-        {
-          "title": "Ne t’afflige pas",
-          "quote": "Ne t’afflige pas, car Allah est avec nous.",
-          "explanation": "Le verset rappelle la présence et le secours d’Allah dans un moment de danger.",
-          "source": "Coran 9:40."
-        }
-      ],
-      "sunnah": [
-        {
-          "title": "Chercher refuge contre l’angoisse",
-          "quote": "Le Prophète ﷺ cherchait refuge contre l’angoisse et la tristesse.",
-          "explanation": "Cette invocation reconnaît le poids réel de ces états.",
-          "source": "Sahih al-Bukhari 6369."
-        }
-      ],
-      "advice": [
-        {
-          "title": "Associer la douaa aux bonnes actions",
-          "text": "Invoquez avec confiance tout en accomplissant les démarches licites adaptées à votre situation.",
-          "source": "Coran 9:40. Sahih al-Bukhari 6369."
-        },
-        {
-          "title": "Éviter les promesses sans preuve",
-          "text": "Ne transformez pas une formule libre en rituel obligatoire et n’attribuez aucun résultat garanti à une récitation.",
-          "source": "Sahih al-Bukhari 2697 ; Sahih Muslim 1718."
-        }
-      ],
-      "faq": [
-        {
-          "question": "Quelle douaa réciter pour le thème « Tristesse en Islam  » ?",
-          "answer": "Choisissez parmi les invocations référencées sur cette page selon votre situation et lisez leur traduction afin d’en comprendre le sens.",
-          "source": "Sources indiquées sur chaque fiche."
-        },
-        {
-          "question": "Existe-t-il un nombre obligatoire de répétitions ?",
-          "answer": "Uniquement lorsqu’un nombre est explicitement établi dans une source authentique. Sinon, aucun chiffre ne doit être présenté comme une règle religieuse.",
-          "source": "Sahih al-Bukhari 2697 ; Sahih Muslim 1718."
-        },
-        {
-          "question": "La douaa remplace-t-elle les démarches concrètes ?",
-          "answer": "Non. L’invocation accompagne les actes responsables, les conseils fiables et les aides professionnelles nécessaires.",
-          "source": "Sahih Muslim 2664."
-        }
-      ],
-      "related": [
-        {
-          "id": "stress",
-          "label": "Stress"
-        },
-        {
-          "id": "patience",
-          "label": "Patience"
-        },
-        {
-          "id": "guerison",
-          "label": "Guerison"
-        }
-      ],
-      "labels": {
-        "introductionEyebrow": "Comprendre ce thème",
-        "duasEyebrow": "Réponse directe à votre recherche",
-        "duasTitle": "Les douaas",
-        "quranEyebrow": "Sources coraniques",
-        "quranTitle": "Ce que dit le Coran",
-        "sunnahEyebrow": "Hadiths authentiques",
-        "sunnahTitle": "Ce que dit la Sunna",
-        "adviceEyebrow": "Mettre les enseignements en pratique",
-        "adviceTitle": "Conseils pratiques",
-        "faqEyebrow": "Questions fréquentes",
-        "faqTitle": "Questions fréquentes",
-        "relatedEyebrow": "Continuer votre lecture",
-        "relatedTitle": "Voir aussi"
+      {
+        "id": "douaas-complementaires",
+        "title": "Autres invocations de portée générale",
+        "duaIds": [
+          "quran_2_286_burden",
+          "quran_3_147_steadfastness",
+          "quran_18_10_right_guidance",
+          "prophetic_religion_world_hereafter",
+          "prophetic_guidance_piety_chastity",
+          "prophetic_all_good",
+          "prophetic_refuge_poverty"
+        ],
+        "description": "Ces textes concernent des demandes plus larges. Leur contexte reste accessible depuis chaque fiche."
       }
-    }
+    ],
+    "quran": [
+      {
+        "title": "Une issue et une subsistance",
+        "quote": "Allah lui donnera une issue favorable et lui accordera Ses dons par des voies inattendues.",
+        "explanation": "Le verset relie la conscience d’Allah, l’issue et la confiance.",
+        "source": "Coran 65:2-3."
+      }
+    ],
+    "sunnah": [
+      {
+        "title": "Manger du travail de ses mains",
+        "quote": "Nul n’a mangé meilleure nourriture que celle gagnée par le travail de ses mains.",
+        "explanation": "Le hadith valorise le travail licite et digne.",
+        "source": "Sahih al-Bukhari 2072."
+      }
+    ],
+    "advice": [
+      {
+        "title": "Associer la douaa aux bonnes actions",
+        "text": "Invoquez avec confiance tout en accomplissant les démarches licites adaptées à votre situation.",
+        "source": "Coran 65:2-3. Sahih al-Bukhari 2072."
+      },
+      {
+        "title": "Éviter les promesses sans preuve",
+        "text": "Ne transformez pas une formule libre en rituel obligatoire et n’attribuez aucun résultat garanti à une récitation.",
+        "source": "Sahih al-Bukhari 2697 ; Sahih Muslim 1718."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Par quels textes commencer ?",
+        "answer": "Le premier groupe rassemble les trois invocations centrales de cette page : le texte de Moussa dans le besoin, la demande de suffisance licite et la demande de science utile et de bonne subsistance. Lisez leur traduction pour choisir le texte qui exprime votre besoin."
+      },
+      {
+        "question": "Le texte de Moussa concerne-t-il uniquement l’argent ?",
+        "answer": "La fiche le présente comme une demande de tout bien, sans limiter la réponse à une chose précise. Son classement ici ne le transforme pas en formule exclusivement financière."
+      },
+      {
+        "question": "Quelle différence avec les pages travail et dettes ?",
+        "answer": "La page travail accompagne les besoins professionnels. La page dettes rassemble les textes et repères liés à l’endettement. Les liens en fin de page permettent de poursuivre selon votre situation."
+      }
+    ],
+    "related": [
+      {
+        "id": "travail",
+        "label": "Travail"
+      },
+      {
+        "id": "commerce",
+        "label": "Commerce"
+      },
+      {
+        "id": "dettes",
+        "label": "Dettes"
+      }
+    ],
+    "labels": {
+      "introductionEyebrow": "Repères de lecture",
+      "duasEyebrow": "Choisir un texte",
+      "duasTitle": "Les invocations et leur portée",
+      "quranEyebrow": "Sources coraniques",
+      "quranTitle": "Ce que dit le Coran",
+      "sunnahEyebrow": "Hadiths authentiques",
+      "sunnahTitle": "Ce que dit la Sunna",
+      "adviceEyebrow": "Mettre les enseignements en pratique",
+      "adviceTitle": "Conseils pratiques",
+      "faqEyebrow": "Questions fréquentes",
+      "faqTitle": "Questions fréquentes",
+      "relatedEyebrow": "Continuer votre lecture",
+      "relatedTitle": "Voir aussi"
+    },
+    "editorialSelection": true,
+    "introductionAfterDuas": true,
+    "duaTitles": {
+      "halal_sufficiency": "Douaa pour une subsistance licite et suffisante",
+      "beneficial_rizq": "Douaa pour une science utile et une bonne subsistance"
+    },
+    "generatorLabel": "Ouvrir le générateur"
+  },
+    "tristesse": {
+    "pageTitle": "Tristesse en Islam : douaas dans la détresse",
+    "summary": "Des textes dans l’inquiétude, la détresse et le deuil, avec leur source. L’aide humaine garde toute sa place.",
+    "seoTitle": "Douaas dans la tristesse, l’angoisse et la détresse",
+    "seoDescription": "Invocations dans la tristesse et la détresse, en arabe, phonétique et français, avec leurs sources et des repères pour ne pas rester seul.",
+    "quickLinks": [
+      {
+        "label": "Les invocations",
+        "target": "douaas"
+      },
+      {
+        "label": "Comprendre les textes",
+        "target": "reperes-lecture"
+      },
+      {
+        "label": "Questions fréquentes",
+        "target": "faq"
+      }
+    ],
+    "introduction": {
+      "title": "Comprendre la portée des textes",
+      "paragraphs": [
+        "Quand la tristesse ou l’inquiétude pèse, il peut être difficile de choisir quoi lire. Retrouvez les textes réunis pour la détresse et certaines épreuves, avec leur traduction et leur source. Vous pouvez commencer par une seule invocation ; l’aide d’un proche ou d’un professionnel garde toute sa place.",
+        "Un regroupement thématique facilite la lecture : il ne change ni le contexte d’origine d’un texte ni les circonstances de récitation indiquées dans sa source.",
+        "Les références sont reproduites telles qu’elles figurent dans la bibliothèque. Une mention générale de la Sunna ne fournit pas, à elle seule, une référence précise à un recueil et à un numéro de hadith."
+      ]
+    },
+    "duaIntroduction": "",
+    "duaGroups": [
+      {
+        "id": "inquietude-detresse",
+        "title": "Dans l’inquiétude et la détresse",
+        "duaIds": [
+          "debt_anxiety",
+          "yunus_21_87",
+          "prophetic_distress_tawhid",
+          "prophetic_distress_allah_rabbi"
+        ],
+        "description": "Commencez par lire une traduction. Les fiches permettent de comprendre la portée des textes sans devoir parcourir toute la sélection."
+      },
+      {
+        "id": "epreuve-deuil",
+        "title": "Lors d’une épreuve ou d’un deuil",
+        "duaIds": [
+          "prophetic_calamity_reward",
+          "prophetic_deceased_reward"
+        ],
+        "description": "Ces textes sont regroupés selon le contexte déjà indiqué dans leurs fiches."
+      },
+      {
+        "id": "douaas-complementaires",
+        "title": "Autres invocations de portée générale",
+        "duaIds": [
+          "ayyub_21_83",
+          "quran_2_286_burden",
+          "prophetic_wronged_self",
+          "prophetic_refuge_severe_trial"
+        ],
+        "description": "La présence d’un texte sur le pardon ne signifie pas que la tristesse découle d’une faute. Ces invocations ne remplacent pas le soutien humain."
+      }
+    ],
+    "quran": [
+      {
+        "title": "Ne t’afflige pas",
+        "quote": "Ne t’afflige pas, car Allah est avec nous.",
+        "explanation": "Le verset rappelle la présence et le secours d’Allah dans un moment de danger.",
+        "source": "Coran 9:40."
+      }
+    ],
+    "sunnah": [
+      {
+        "title": "Chercher refuge contre l’angoisse",
+        "quote": "Le Prophète ﷺ cherchait refuge contre l’angoisse et la tristesse.",
+        "explanation": "Cette invocation reconnaît le poids réel de ces états.",
+        "source": "Sahih al-Bukhari 6369."
+      }
+    ],
+    "advice": [
+      {
+        "title": "Associer la douaa aux bonnes actions",
+        "text": "Invoquez avec confiance tout en accomplissant les démarches licites adaptées à votre situation.",
+        "source": "Coran 9:40. Sahih al-Bukhari 6369."
+      },
+      {
+        "title": "Éviter les promesses sans preuve",
+        "text": "Ne transformez pas une formule libre en rituel obligatoire et n’attribuez aucun résultat garanti à une récitation.",
+        "source": "Sahih al-Bukhari 2697 ; Sahih Muslim 1718."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Par quel texte commencer ?",
+        "answer": "Vous pouvez commencer par un seul texte du groupe « Dans l’inquiétude et la détresse », en lisant sa traduction. Il n’est pas nécessaire de parcourir toutes les cartes pour utiliser cette page."
+      },
+      {
+        "question": "Où retrouver les textes liés au deuil ?",
+        "answer": "Le groupe « Lors d’une épreuve ou d’un deuil » les rassemble. La page Décès permet de poursuivre la lecture ; chaque fiche conserve son contexte et sa source."
+      },
+      {
+        "question": "Où lire le contexte de l’invocation de Younous ?",
+        "answer": "Le lien « Voir la fiche complète » sous sa carte mène au texte, à sa référence coranique et aux explications disponibles."
+      },
+      {
+        "question": "Quelle place pour l’aide d’un proche ou d’un professionnel ?",
+        "answer": "Le rappel « Traverser la tristesse sans rester seul » aborde le soutien humain. La lecture d’une invocation ne doit pas devenir une raison de rester isolé ou de renoncer à demander de l’aide."
+      }
+    ],
+    "related": [
+      {
+        "id": "stress",
+        "label": "Stress"
+      },
+      {
+        "id": "patience",
+        "label": "Patience"
+      },
+      {
+        "id": "guerison",
+        "label": "Guérison"
+      },
+      {
+        "id": "deces",
+        "label": "Décès et deuil"
+      }
+    ],
+    "labels": {
+      "introductionEyebrow": "Repères de lecture",
+      "duasEyebrow": "Choisir un texte",
+      "duasTitle": "Les invocations et leur portée",
+      "quranEyebrow": "Sources coraniques",
+      "quranTitle": "Ce que dit le Coran",
+      "sunnahEyebrow": "Hadiths authentiques",
+      "sunnahTitle": "Ce que dit la Sunna",
+      "adviceEyebrow": "Mettre les enseignements en pratique",
+      "adviceTitle": "Conseils pratiques",
+      "faqEyebrow": "Questions fréquentes",
+      "faqTitle": "Questions fréquentes",
+      "relatedEyebrow": "Continuer votre lecture",
+      "relatedTitle": "Voir aussi"
+    },
+    "editorialSelection": true,
+    "introductionAfterDuas": true,
+    "duaTitles": {
+      "ayyub_21_83": "Douaa d’Ayyoub pour demander la guérison",
+      "yunus_21_87": "Douaa de Younous dans l’épreuve : La ilaha illa Anta"
+    },
+    "generatorLabel": "Ouvrir le générateur"
+  },
+  "travail": {
+    "pageTitle": "Douaas pour le travail et la recherche d’emploi",
+    "summary": "Textes pour exprimer un besoin ou demander facilité, avec leur contexte. Aucune formule ne garantit un recrutement.",
+    "editorialSelection": true,
+    "introductionAfterDuas": true,
+    "duaTitles": {
+      "halal_sufficiency": "Douaa pour une subsistance licite et suffisante",
+      "beneficial_rizq": "Douaa pour une science utile et une bonne subsistance"
+    },
+    "duaIntroduction": "",
+    "generatorLabel": "Ouvrir le générateur",
+    "labels": {
+      "duasEyebrow": "Choisir un texte",
+      "duasTitle": "Les invocations et leur portée",
+      "introductionEyebrow": "Repères de lecture"
+    },
+    "introduction": {
+      "title": "Comprendre la portée des textes",
+      "paragraphs": [
+        "Recherche d’emploi, prise de parole et difficulté professionnelle ne correspondent pas au même besoin. Retrouvez les textes existants selon leur portée, sans présenter une invocation comme la garantie d’un recrutement ou d’une réussite.",
+        "Un regroupement thématique facilite la lecture : il ne change ni le contexte d’origine d’un texte ni les circonstances de récitation indiquées dans sa source.",
+        "Les références sont reproduites telles qu’elles figurent dans la bibliothèque. Une mention générale de la Sunna ne fournit pas, à elle seule, une référence précise à un recueil et à un numéro de hadith."
+      ]
+    },
+    "related": [
+      {
+        "id": "rizq",
+        "label": "Rizq et subsistance"
+      },
+      {
+        "id": "etudes",
+        "label": "Études"
+      },
+      {
+        "id": "projet",
+        "label": "Projet"
+      },
+      {
+        "id": "injustice",
+        "label": "Injustice"
+      }
+    ],
+    "seoTitle": "Douaa pour trouver un travail et une subsistance licite",
+    "seoDescription": "Invocations pour accompagner une recherche d’emploi ou une responsabilité professionnelle : arabe, phonétique, traductions, sources et contexte.",
+    "duaGroups": [
+      {
+        "id": "besoin-subsistance",
+        "title": "Exprimer un besoin et demander une subsistance licite",
+        "duaIds": [
+          "musa_28_24",
+          "halal_sufficiency",
+          "beneficial_rizq"
+        ],
+        "description": "Ces textes expriment un besoin ou une demande de subsistance. Ils ne garantissent pas l’obtention d’un emploi."
+      },
+      {
+        "id": "facilite-responsabilite",
+        "title": "Demander facilité et clarté dans une responsabilité",
+        "duaIds": [
+          "musa_ease_20_25_28"
+        ],
+        "description": "La fiche présente le contexte de l’invocation de Moussa. Son sens peut éclairer une responsabilité ; elle n’est pas présentée comme une formule prescrite pour un entretien."
+      },
+      {
+        "id": "douaas-complementaires",
+        "title": "Autres invocations de portée générale",
+        "duaIds": [
+          "quran_3_147_steadfastness",
+          "quran_18_10_right_guidance",
+          "prophetic_religion_world_hereafter",
+          "prophetic_guidance_piety_chastity",
+          "prophetic_help_worship",
+          "prophetic_refuge_wrongdoing",
+          "prophetic_all_good",
+          "prophetic_bad_character_refuge",
+          "prophetic_refuge_poverty",
+          "prophetic_useless_knowledge"
+        ],
+        "description": "Ces textes portent notamment sur la guidance, le bien et la protection. Leur présence ne leur attribue pas un usage exclusivement professionnel."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Cette page présente-t-elle une formule prescrite pour réussir un entretien ?",
+        "answer": "Non. Elle réunit des textes existants selon leur portée et leur contexte. Le classement sous le thème du travail n’établit ni rituel particulier pour un entretien ni garantie de recrutement."
+      },
+      {
+        "question": "Où comprendre le contexte du texte sur la facilité et l’éloquence ?",
+        "answer": "Ouvrez la fiche de l’invocation de Moussa pour la facilité et l’éloquence. Elle présente le texte, sa traduction, sa référence et les explications disponibles."
+      },
+      {
+        "question": "Comment choisir entre travail et rizq ?",
+        "answer": "Commencez ici pour les besoins professionnels et les responsabilités. La page rizq est centrée sur la subsistance. Le générateur permet aussi de réunir plusieurs besoins."
+      }
+    ],
+    "quickLinks": [
+      {
+        "label": "Les invocations",
+        "target": "douaas"
+      },
+      {
+        "label": "Comprendre les textes",
+        "target": "reperes-lecture"
+      },
+      {
+        "label": "Questions fréquentes",
+        "target": "faq"
+      }
+    ]
+  }
 }

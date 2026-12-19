@@ -3592,8 +3592,7 @@ input[type="search"] { min-width: 0; }
 .advice-card > span { color: var(--text-soft); opacity: 1; }
 .primary-button:disabled { opacity: 1; color: #fff; background: #535f58; }
 .category-option:has(input:focus-visible) { outline: 3px solid #785723; outline-offset: 4px; }
-#generateBtn { margin-bottom: 24px; }
-#generateBottomBtn { margin-top: 24px; }
+#generateBtn { margin-top: 24px; }
 
 /* Content remains accessible without JavaScript. */
 .faq-item > summary { padding: 18px 20px; color: var(--primary-dark); font-weight: 700; cursor: pointer; }
@@ -3663,3 +3662,92 @@ input[type="search"] { min-width: 0; }
   .dua-arrow { width: 44px; height: 44px; }
 }
 @media print { .dua-navigation { display: none; } }
+
+/* Reading comfort on editorial theme pages, using the existing card styles. */
+body[data-theme-id] .theme-dua-source { font-size: 0.875rem; }
+#themeGeneratorLink { display: inline-block; margin-top: 0.65rem; }
+#reperes-lecture, .theme-dua-card[id] { scroll-margin-top: 100px; }
+
+.personal-panel {
+  margin-bottom: 0;
+  border-top: 3px solid var(--primary);
+}
+
+.personal-panel h2 { margin: 0 0 10px; }
+.personal-panel label { display: block; font-weight: 700; margin-bottom: 8px; }
+
+.personal-panel textarea {
+  display: block;
+  width: 100%;
+  min-height: 8rem;
+  max-height: 23rem;
+  resize: vertical;
+  padding: 14px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--background-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+
+@supports (field-sizing: content) {
+  .personal-panel textarea { field-sizing: content; }
+}
+
+.personal-panel textarea::placeholder { color: var(--text-soft); }
+.personal-panel a { text-decoration: underline; text-underline-offset: .15em; }
+.personal-panel p { overflow-wrap: anywhere; }
+.personal-panel :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+.personal-input-meta,
+.personal-actions {
+  display: flex;
+  gap: 8px 14px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.personal-input-meta {
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: .875rem;
+  color: var(--text-soft);
+}
+
+.personal-input-meta p { flex: 1 1 17rem; margin: 0; }
+#personal-count { white-space: nowrap; }
+#personal-status:empty { margin: 0; }
+#personal-themes { border: 0; margin: 14px 0 0; padding: 0; }
+#personal-themes legend { margin-bottom: 6px; font-size: .9rem; }
+#personal-themes button { padding: .45rem .7rem; font-size: .875rem; min-height: 36px; }
+#personal-themes button[aria-pressed=true] { background: var(--primary-dark); color: white; }
+
+.personal-divider {
+  color: var(--text-soft);
+  margin: 24px 0 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  text-align: center;
+}
+
+.personal-card {
+  padding: clamp(14px, 3vw, 24px);
+  margin-top: 14px;
+  background: var(--background-soft);
+  border-radius: var(--radius-medium);
+  border: 1px solid var(--border);
+}
+
+.personal-card h3,
+.personal-card h4 { margin: 0 0 8px; }
+.personal-card [lang=ar] { font-size: 1.45rem; line-height: 1.9; }
+.personal-crisis { border-inline-start: 4px solid var(--danger); }
+.personal-sources { margin-top: 24px; }
+.personal-actions .secondary-button { max-width: 100%; }
+.favorite-personal-text { white-space: pre-line; overflow-wrap: anywhere; }
+
+@media (max-width: 540px) {
+  #personal-submit { width: 100%; justify-content: center; }
+}

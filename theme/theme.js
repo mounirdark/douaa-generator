@@ -30,7 +30,7 @@ async function initializeThemePage() {
   try {
     const [duaResponse, contentResponse, reminderResponse] = await Promise.all([
       fetch("/data/duas.json?v=26", { cache: "default" }),
-      fetch("/data/themes.json?v=23", { cache: "default" }),
+      fetch("/data/themes.json?v=24", { cache: "default" }),
       fetch("/data/theme-reminders.json?v=24", { cache: "default" })
     ]);
 
@@ -75,6 +75,16 @@ function renderTheme(category, duas, content, allDuas = [], reminder = null) {
     ? getRichThemeDuaIds(content, allDuas).length
     : verifiedDuas.length;
 
+  document.getElementById("themeGeneratorLink")?.remove();
+  if (content?.editorialSelection) {
+    const link = document.createElement("a");
+    link.id = "themeGeneratorLink";
+    link.className = "details-link";
+    link.href = "/";
+    link.textContent = content.generatorLabel;
+    themeElements.description.after(link);
+  }
+
   themeElements.count.textContent =
     `${displayedCount} ${displayedCount > 1 ? "douaas" : "douaa"}`;
 
@@ -108,23 +118,26 @@ function createRichThemePage(content, allDuas) {
   const verifiedGroupedCount = [...groupedIds]
     .map((id) => duaMap.get(id))
     .filter((dua) => dua && isVerifiedDua(dua)).length;
-  const supplementalDuas = allDuas
+  const supplementalDuas = content.editorialSelection ? [] : allDuas
     .filter((dua) => dua.categories?.includes(content.id) && !groupedIds.has(dua.id) && isVerifiedDua(dua))
     .slice(0, Math.max(0, 10 - verifiedGroupedCount));
   const quickLinks = content.reminder
     ? [...(content.quickLinks || []), { label: "Rappel bienveillant", target: "rappel-bienveillant" }]
     : content.quickLinks || [];
 
-  return `
-    ${createQuickNavigation(quickLinks)}
-
-    ${content.introduction ? `
-      <section class="panel theme-introduction">
+  const seen = content.editorialSelection ? new Set() : null;
+  const options = {seen, titles: content.duaTitles || {}, detailedSources: !!content.editorialSelection};
+  const introduction = content.introduction ? `
+      <section${content.editorialSelection ? ' id="reperes-lecture"' : ''} class="panel theme-introduction">
         <p class="eyebrow">${escapeHtml(labels.introductionEyebrow || "Comprendre le thème")}</p>
         <h2>${escapeHtml(content.introduction.title || "Introduction")}</h2>
         ${(content.introduction.paragraphs || []).map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}
       </section>
-    ` : ""}
+    ` : "";
+  return `
+    ${createQuickNavigation(quickLinks)}
+
+    ${content.introductionAfterDuas ? "" : introduction}
 
     <section id="douaas" class="rich-theme-section">
       <div class="rich-section-heading">
@@ -132,7 +145,7 @@ function createRichThemePage(content, allDuas) {
         <h2>${escapeHtml(labels.duasTitle || "Les douaas")}</h2>
         ${content.duaIntroduction ? `<p>${escapeHtml(content.duaIntroduction)}</p>` : ""}
       </div>
-      ${(content.duaGroups || []).map((group) => createDuaGroup(group, duaMap, content.id)).join("")}
+      ${(content.duaGroups || []).map((group) => createDuaGroup(group, duaMap, content.id, options)).join("")}
       ${supplementalDuas.length ? createDuaGroup({
         id: "douaas-complementaires",
         icon: "✦",
@@ -142,7 +155,7 @@ function createRichThemePage(content, allDuas) {
       }, duaMap, content.id) : ""}
     </section>
 
-    ${createTextSection("coran", labels.quranEyebrow || "Pour approfondir", labels.quranTitle || "Ce que dit le Coran", content.quran || [])}
+    ${content.introductionAfterDuas ? introduction + "\n    " : ""}${createTextSection("coran", labels.quranEyebrow || "Pour approfondir", labels.quranTitle || "Ce que dit le Coran", content.quran || [])}
     ${createTextSection("sunna", labels.sunnahEyebrow || "Pour approfondir", labels.sunnahTitle || "Ce que dit la Sunna", content.sunnah || [])}
     ${createReminderSection(content.reminder)}
     ${createAdviceSection(content.advice || [], labels)}
@@ -157,6 +170,7 @@ function getRichThemeDuaIds(content, allDuas) {
   const verifiedGroupedCount = [...groupedIds]
     .map((id) => duaMap.get(id))
     .filter((dua) => dua && isVerifiedDua(dua)).length;
+  if (content.editorialSelection) return [...groupedIds];
   allDuas
     .filter((dua) => dua.categories?.includes(content.id) && !groupedIds.has(dua.id) && isVerifiedDua(dua))
     .slice(0, Math.max(0, 10 - verifiedGroupedCount))
@@ -207,7 +221,7 @@ function createQuickNavigation(links) {
   `;
 }
 
-function createDuaGroup(group, duaMap, themeId) {
+function createDuaGroup(group, duaMap, themeId, options = {}) {
   const duas = (group.duaIds || []).map((id) => duaMap.get(id)).filter(Boolean);
   if (!duas.length) return "";
 
@@ -221,24 +235,32 @@ function createDuaGroup(group, duaMap, themeId) {
         </div>
       </div>
       <div class="marriage-dua-grid">
-        ${duas.map((dua) => createInlineDuaCard(dua, themeId)).join("")}
+        ${duas.map((dua) => {
+          const title = dua.title || options.titles?.[dua.id] || "Invocation";
+          const anchor = `invocation-${dua.id.replaceAll("_", "-")}`;
+          if (options.seen?.has(dua.id)) {
+            return `<p><a href="#${anchor}">${escapeHtml(title)} — retrouver le texte présenté plus haut</a></p>`;
+          }
+          options.seen?.add(dua.id);
+          return createInlineDuaCard(dua, themeId, {title, anchor: options.seen ? anchor : null, detailedSources: options.detailedSources});
+        }).join("")}
       </div>
     </section>
   `;
 }
 
-function createInlineDuaCard(dua, themeId) {
+function createInlineDuaCard(dua, themeId, options = {}) {
   const note = dua.themeNotes?.[themeId] || dua.context || "";
   const copyText = [dua.arabic, dua.transliteration, dua.french, dua.source]
     .filter(Boolean)
     .join("\n\n");
 
   return `
-    <article class="theme-dua-card rich-dua-card">
+    <article${options.anchor ? ` id="${escapeHtml(options.anchor)}"` : ""} class="theme-dua-card rich-dua-card">
       <div class="theme-dua-heading">
         <div>
           <p class="step-label">${escapeHtml(dua.type || "Invocation")}</p>
-          <h4>${escapeHtml(dua.title || "Invocation")}</h4>
+          <h4>${escapeHtml(options.title || dua.title || "Invocation")}</h4>
         </div>
         <button class="copy-dua-button" type="button" data-copy="${escapeAttribute(copyText)}" aria-label="Copier cette douaa">
           Copier
@@ -249,7 +271,8 @@ function createInlineDuaCard(dua, themeId) {
       ${dua.arabic ? `<p class="theme-dua-arabic" dir="rtl" lang="ar">${escapeHtml(dua.arabic)}</p>` : ""}
       ${dua.transliteration ? `<p class="theme-dua-transliteration"><strong>Phonétique :</strong> ${escapeHtml(dua.transliteration)}</p>` : ""}
       ${dua.french ? `<p class="theme-dua-french"><strong>Traduction :</strong> ${escapeHtml(dua.french)}</p>` : ""}
-      ${dua.source ? `<p class="theme-dua-source"><strong>Source :</strong> ${escapeHtml(dua.source)}</p>` : ""}
+      ${dua.source ? `<p class="theme-dua-source"><strong>Source :</strong> ${escapeHtml(dua.source)}</p>` : ""}${options.detailedSources && dua.referenceDetails && !dua.source?.includes(dua.referenceDetails) ? `
+      <p class="theme-dua-source"><strong>Référence détaillée :</strong> ${escapeHtml(dua.referenceDetails)}</p>` : ""}
       <a class="details-link" href="${getDuaUrl(dua.id)}">Voir la fiche complète <span aria-hidden="true">→</span></a>
     </article>
   `;

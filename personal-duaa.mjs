@@ -1,0 +1,272 @@
+import { MAX_MESSAGE, PERSONAL_LABEL, QUICK_THEMES, detectsCrisis, redactContactDetails, sourceKind, rankDuas } from "./personal-duaa-shared.mjs?v=1";
+
+const form = document.getElementById("personal-form");
+const input = document.getElementById("personal-message");
+const submit = document.getElementById("personal-submit");
+const count = document.getElementById("personal-count");
+const status = document.getElementById("personal-status");
+const resultArea = document.getElementById("personal-result");
+const crisis = document.getElementById("personal-crisis");
+const themes = document.getElementById("personal-themes");
+const favoritesKey = "douaaGeneratorFavorites";
+const selectedThemes = new Set();
+
+let busy = false;
+let variation = 0;
+let revision = 0;
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function action(text, handler) {
+  const button = el("button", text, "secondary-button");
+  button.type = "button";
+  button.addEventListener("click", handler);
+  return button;
+}
+
+function link(text, href) {
+  const anchor = el("a", text);
+  anchor.href = href;
+  return anchor;
+}
+
+function updateForm() {
+  const tooLong = input.value.length > MAX_MESSAGE;
+  submit.disabled = busy || tooLong || !input.value.trim();
+  input.setAttribute("aria-invalid", String(tooLong));
+  count.textContent = `${input.value.length} / ${MAX_MESSAGE}`;
+}
+
+function formChanged() {
+  if (!CSS.supports("field-sizing", "content")) {
+    input.style.height = "auto";
+    input.style.height = `${input.scrollHeight + 2}px`;
+  }
+  revision++;
+  variation = 0;
+  resultArea.hidden = true;
+  resultArea.replaceChildren();
+  crisis.hidden = true;
+  status.textContent = input.value.length > MAX_MESSAGE
+    ? `Raccourcis ton message à ${MAX_MESSAGE} caractères maximum.`
+    : "";
+  updateForm();
+}
+
+window.loadDuaDatabase().then(({ categories }) => {
+  const group = themes.querySelector(".personal-actions");
+  for (const id of QUICK_THEMES) {
+    const category = categories.find((entry) => entry.id === id);
+    if (!category) continue;
+    const button = action(category.label, () => {
+      if (!selectedThemes.delete(id)) selectedThemes.add(id);
+      button.setAttribute("aria-pressed", String(selectedThemes.has(id)));
+      formChanged();
+    });
+    button.setAttribute("aria-pressed", "false");
+    group.append(button);
+  }
+  themes.hidden = group.childElementCount === 0;
+}).catch(() => {});
+
+async function requestDuaa(message, categories) {
+  if (detectsCrisis(message)) return { status: "crisis" };
+  try {
+    const response = await fetch("/api/personal-duaa", {
+      method: "POST",
+      body: JSON.stringify({ message: redactContactDetails(message), categories, variation }),
+      headers: { "Content-Type": "application/json" },
+      credentials: "omit",
+      cache: "no-store",
+      signal: AbortSignal.timeout(50000)
+    });
+    if (response.status === 429) return { status: "limited" };
+    if (!response.ok) return { status: "unavailable" };
+    const data = await response.json();
+    if (["crisis", "unclear"].includes(data?.status)) return data;
+    if (data?.status === "ok" && [data.title, data.empathy, data.prayer].every((part) => typeof part === "string" && part.trim()) &&
+        Array.isArray(data.related) && data.related.every((id) => typeof id === "string")) return data;
+  } catch {
+    // The local library remains available if the request times out or fails.
+  }
+  return { status: "unavailable" };
+}
+
+function focusResult() {
+  const heading = resultArea.querySelector("h3");
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus();
+  }
+}
+
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = "Texte copié.";
+  } catch {
+    status.textContent = "La copie automatique est indisponible. Tu peux sélectionner le texte pour le copier.";
+  }
+}
+
+function favoriteButton(result) {
+  const matches = (favorite) => favorite?.kind === "personal" && favorite.french === result.prayer;
+  const read = () => {
+    const saved = JSON.parse(localStorage.getItem(favoritesKey) || "[]");
+    return Array.isArray(saved) ? saved : [];
+  };
+  const button = action("Ajouter aux favoris", () => {
+    try {
+      const current = read();
+      const exists = current.some(matches);
+      const updated = exists ? current.filter((entry) => !matches(entry)) : [...current, {
+        id: crypto.randomUUID(), kind: "personal", title: result.title, french: result.prayer
+      }];
+      localStorage.setItem(favoritesKey, JSON.stringify(updated));
+      sync();
+    } catch {
+      status.textContent = "Impossible de modifier tes favoris sur cet appareil.";
+    }
+  });
+  function sync() {
+    try {
+      const saved = read().some(matches);
+      button.textContent = saved ? "Retirer des favoris" : "Ajouter aux favoris";
+      button.setAttribute("aria-pressed", String(saved));
+    } catch {
+      button.disabled = true;
+    }
+  }
+  sync();
+  return button;
+}
+
+function renderSources(related, library) {
+  const section = el("section", "", "personal-sources");
+  section.append(el("h3", "Invocations de la bibliothèque"));
+  const labels = new Map(library.categories.map(({ id, label }) => [id, label]));
+  for (const dua of related) {
+    const card = el("article", "", "personal-card");
+    card.append(el("p", sourceKind(dua), "related-dua-type"));
+    card.append(el("h4", dua.title || "Invocation"));
+    card.append(el("p", "Arabe"));
+    const arabic = el("p", dua.arabic);
+    arabic.lang = "ar";
+    arabic.dir = "rtl";
+    card.append(arabic);
+    if (dua.transliteration) {
+      card.append(el("p", "Phonétique"), el("p", dua.transliteration));
+    }
+    if (dua.french) {
+      card.append(el("p", "Français"), el("p", dua.french));
+    }
+    for (const text of [dua.source, dua.referenceDetails,
+      dua.authenticity, dua.categories.map((id) => labels.get(id)).filter(Boolean).join(" · ")]) {
+      if (text) card.append(el("p", text));
+    }
+    const detailUrl = window.getGeneratedDuaUrl(dua.id);
+    card.append(link("Explorer cette invocation", detailUrl));
+    section.append(card);
+  }
+  return section;
+}
+
+function render(response, library, message, categories) {
+  const duas = library?.duas || [];
+  const related = response.status === "ok"
+    ? [...new Set(response.related)].map((id) => duas.find((dua) => dua.id === id))
+      .filter((dua) => dua && sourceKind(dua)).slice(0, 3)
+    : rankDuas(duas, message, categories).slice(0, 3);
+
+  const card = el("article", "", "personal-card");
+  const controls = el("div", "", "personal-actions");
+  if (response.status === "ok") {
+    const empathy = el("p", response.empathy, "personal-card");
+    resultArea.append(empathy);
+    card.append(el("h3", response.title), el("p", PERSONAL_LABEL, "loading-message"), el("p", response.prayer, "favorite-personal-text"));
+    const personalText = `${response.title}\n\n${response.prayer}\n\n${PERSONAL_LABEL}`;
+    controls.append(action("Copier", () => copy(personalText)));
+    if (navigator.share) controls.append(action("Partager", async () => {
+      try {
+        await navigator.share({ title: response.title, text: `${response.prayer}\n\n${PERSONAL_LABEL}` });
+      } catch (error) {
+        if (error.name !== "AbortError") status.textContent = "Le partage est indisponible. Tu peux copier l’invocation.";
+      }
+    }));
+    controls.append(favoriteButton(response));
+    if (related.length) {
+      const full = related.map((dua) => [sourceKind(dua), dua.title, dua.arabic, dua.transliteration, dua.french, dua.source, dua.referenceDetails].filter(Boolean).join("\n"));
+      controls.append(action("Copier l’ensemble", () => copy([personalText, ...full].join("\n\n"))));
+    }
+  } else {
+    const unclear = response.status === "unclear";
+    const limited = response.status === "limited";
+    card.append(el("h3", unclear ? "Quelques mots de plus ?" : "La génération personnalisée est indisponible"));
+    card.append(el("p", unclear
+      ? "Tu peux dire en quelques mots ce que tu ressens ou ce que tu aimerais demander à Allah."
+      : limited ? "Tu peux réessayer dans une minute ou utiliser le générateur par catégories."
+        : "Tu peux réessayer ou utiliser le générateur par catégories."));
+  }
+  if (response.status !== "unclear") {
+    controls.append(action(response.status === "ok" ? "Générer une autre douaa" : "Réessayer", () => {
+      if (busy) return;
+      if (response.status === "ok") variation = Math.min(variation + 1, 10000);
+      form.requestSubmit();
+    }));
+  }
+  controls.append(action("Modifier mon message", () => input.focus()));
+  if (response.status !== "ok") controls.append(link("Utiliser le générateur par catégories", "#douaa-par-categories"));
+  card.append(controls);
+  resultArea.append(card);
+  if (related.length) resultArea.append(renderSources(related, library));
+  resultArea.hidden = false;
+  focusResult();
+}
+
+input.addEventListener("input", formChanged);
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (busy) return;
+  const message = input.value.trim();
+  if (!message || input.value.length > MAX_MESSAGE) {
+    status.textContent = !message ? "Écris quelques mots pour commencer." : `Raccourcis ton message à ${MAX_MESSAGE} caractères maximum.`;
+    input.focus();
+    return;
+  }
+
+  busy = true;
+  updateForm();
+  submit.textContent = "Génération en cours…";
+  resultArea.hidden = true;
+  resultArea.replaceChildren();
+  crisis.hidden = true;
+  status.textContent = "Nous cherchons les mots qui correspondent à ce que tu ressens…";
+  const requestRevision = revision;
+  const categories = [...selectedThemes];
+
+  try {
+    const response = await requestDuaa(message, categories);
+    if (requestRevision !== revision) return;
+    if (response.status === "crisis") {
+      status.textContent = "";
+      crisis.hidden = false;
+      crisis.focus();
+      return;
+    }
+    const library = await window.loadDuaDatabase().catch(() => null);
+    if (requestRevision !== revision) return;
+    status.textContent = "";
+    render(response, library, message, categories);
+  } finally {
+    busy = false;
+    submit.textContent = "✨ Générer ma douaa avec l’IA";
+    updateForm();
+  }
+});
+
+updateForm();

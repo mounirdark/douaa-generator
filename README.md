@@ -130,7 +130,7 @@ Vérifier également :
 
 ## Déploiement
 
-Les fichiers publiés sont statiques et versionnés. Après une modification des données ou des scripts de rendu, exécuter `npm run build` pour régénérer les pages. Le site est publié depuis la branche `main`. Le fichier `CNAME` associe le déploiement au domaine `douaagenerator.fr`.
+Les fichiers publiés sur GitHub Pages sont statiques et versionnés. L’API de génération personnalisée est déployée séparément. Après une modification des données ou des scripts de rendu, exécuter `npm run build` pour régénérer les pages. Le site est publié depuis la branche `main`. Le fichier `CNAME` associe le déploiement au domaine `douaagenerator.fr`.
 
 Après chaque mise à jour :
 
@@ -148,7 +148,7 @@ Douaa Generator est un outil pédagogique et non une autorité religieuse. Les c
 
 Voir [le rapport de vérification](AUDIT-SITE.md) pour les résultats, les limites et les informations juridiques à compléter.
 
-Le site publié reste entièrement statique. Les dépendances npm servent uniquement au développement :
+La partie publiée sur GitHub Pages reste statique. Les dépendances npm servent uniquement au développement :
 
 ```bash
 npm ci
@@ -170,7 +170,7 @@ Les scripts utilisent Chrome installé sur macOS par défaut. Sur une autre mach
 
 Le générateur `scripts/generate-new-dua-pages.mjs` inclut les métadonnées sociales, favicons, liens juridiques et contrôles de recherche. Mettre à jour le sitemap après l’ajout de pages ; `test:static` détecte les écarts.
 
-Aucune clé API privée n’est nécessaire. L’identifiant GA4 `G-54ZYPQCDM3` est un identifiant public, pas un secret. Tout futur service nécessitant une clé privée devra être appelé depuis un serveur, avec secret dans l’environnement, validation et limitation de débit côté serveur.
+Le générateur par catégories fonctionne sans clé API. La génération par IA utilise un secret côté serveur. Voir la configuration de la génération personnalisée ci-dessous.
 
 ## Contenus HTML complets et SEO
 
@@ -192,3 +192,31 @@ npm run seo:search-console -- /chemin/Pages.csv --output artifacts/opportunites-
 Le rapport classe des pistes à examiner selon les impressions, la position moyenne et le taux de clics. Les seuils sont exploratoires ; ils ne constituent ni une prévision de trafic ni une preuve de concurrence entre pages. Consigner les changements et comparer des périodes de durée égale, en tenant compte de la saisonnalité. L’outil ne transmet rien à un service externe.
 
 L’accès Search Console, une identité juridique et des relecteurs réellement identifiés restent à fournir. Aucun auteur, diplôme ou contrôle religieux indépendant n’a été inventé. L’audio reste à intégrer à partir d’un enregistrement vérifié et autorisé ; aucune récitation synthétique ou sans licence n’a été ajoutée.
+
+## Génération personnalisée sur l’accueil
+
+Le formulaire utilise les catégories et les textes de `data/duas.json`. La recherche locale propose des textes de la bibliothèque si l’API est indisponible. Lorsque l’API est disponible, un seul appel au fournisseur configuré analyse le contexte, choisit des identifiants dans le catalogue et rédige une douaa personnelle en français. OpenAI est le fournisseur par défaut ; OpenRouter est aussi pris en charge. Le navigateur retrouve les textes et références à partir de ces identifiants dans le JSON du site. Les formulations personnelles peuvent être enregistrées dans les favoris du navigateur.
+
+### Essai local
+
+À partir de Node.js 22.9, lancer `npm run dev` puis ouvrir `http://127.0.0.1:8000/`. Sans clé, les parcours classiques et de secours fonctionnent. Pour essayer une vraie génération, créer à la racine un fichier `.env` ignoré par Git, avec la clé du fournisseur choisi, puis redémarrer le serveur.
+
+| Variable | Rôle |
+| --- | --- |
+| `OPENAI_API_KEY` | Clé d’un projet OpenAI dédié et facturé. Obligatoire pour générer avec l’IA. |
+| `OPENAI_MODEL` | Facultative. `gpt-5-mini` par défaut, choisi pour son coût et sa prise en charge des réponses structurées. Si vous changez de modèle, il doit aussi accepter le niveau de raisonnement `minimal`, ou il faut adapter la requête. |
+| `OPENROUTER_API_KEY` | Clé OpenRouter. Si elle est définie, OpenRouter est utilisé à la place d’OpenAI. |
+| `OPENROUTER_MODEL` | Facultative. `nvidia/nemotron-3.5-super-vl:free` par défaut. Ce modèle gratuit a été testé avec les réponses structurées de l’application. Les modèles gratuits peuvent être limités ou temporairement indisponibles. Pour rester gratuit, ne remplacez cette valeur que par un modèle marqué `:free`. |
+| `PORT` | Facultative, pour le serveur local. Par défaut, `8000`. |
+| `SITE_ORIGIN` | Réglée dans `wrangler.toml` pour la production sur `https://douaagenerator.fr`. |
+
+`npm run test:personal-duaa` teste le routage, la sélection locale, les contrats OpenAI et OpenRouter simulés et les validations sans clé. Avec `npm run dev` en cours, `npm run test:browser` vérifie également l’affichage mobile, les actions et les deux parcours. Les guides [OpenAI](https://developers.openai.com/api/docs/quickstart) et [OpenRouter](https://openrouter.ai/docs/quickstart) détaillent la création d’une clé.
+
+### Publication
+
+1. Conserver GitHub Pages pour les fichiers statiques. Pour l’API, le domaine `douaagenerator.fr` doit être dans une zone Cloudflare et son DNS doit être en mode proxy. Si le proxy est nouveau, conserver les enregistrements qui pointent vers GitHub Pages et vérifier le certificat ainsi que la navigation sur le site.
+2. Depuis le dépôt, avec Wrangler 4.36 ou ultérieur et un compte Cloudflare autorisé, lancer `npx wrangler secret put OPENAI_API_KEY`, puis `npx wrangler deploy`. Le Worker prend en charge `POST /api/personal-duaa` sur le domaine principal. Laisser `workers.dev` et les URL de prévisualisation désactivés pour cette configuration.
+3. Tester la génération en production avec un message fictif. Vérifier les réponses de secours et la politique de confidentialité avant d’annoncer la fonctionnalité.
+4. Redéployer le Worker lorsqu’une modification de `data/duas.json` touche les invocations ou les catégories. Le catalogue est embarqué dans le Worker et les textes affichés proviennent du JSON servi par GitHub Pages.
+
+La limitation Cloudflare est approximative et s’applique par point de présence. Elle utilise des seuils de 5 appels par minute par adresse IP et 60 par minute au total par point de présence, sans garantie de plafond mondial. Configurer des alertes de consommation dans le projet OpenAI. Le code n’enregistre pas les messages, utilise `store: false` et retire les adresses e-mail, les numéros courants et les liens détectés. Ce filtrage ne reconnaît pas tous les renseignements personnels. Le fournisseur peut conserver des journaux de prévention des abus selon les paramètres du compte. Relire les [conditions de traitement OpenAI](https://developers.openai.com/api/docs/guides/your-data) et la [documentation Cloudflare sur les routes](https://developers.cloudflare.com/workers/configuration/routing/routes/) et [la limitation de débit](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/).

@@ -13,6 +13,19 @@ document.addEventListener("DOMContentLoaded", initializeFavorites);
 
 async function initializeFavorites() {
   elements.clearButton.addEventListener("click", clearFavorites);
+  elements.grid.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-remove-personal]");
+    if (!button) return;
+    try {
+      const remaining = readFavorites().filter((entry) => entry?.id !== button.dataset.removePersonal);
+      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(remaining));
+      button.closest("article").remove();
+      updateCount(elements.grid.childElementCount);
+      (elements.grid.querySelector("a, button") || elements.empty.querySelector("a"))?.focus();
+    } catch {
+      elements.error.classList.remove("hidden");
+    }
+  });
 
   try {
     const response = await fetch("../data/duas.json?v=26", { cache: "default" });
@@ -21,7 +34,7 @@ async function initializeFavorites() {
     renderFavorites(database.duas || []);
   } catch (error) {
     console.error("Chargement des favoris impossible :", error);
-    elements.count.textContent = "Indisponible";
+    renderFavorites([]);
     elements.error.classList.remove("hidden");
   }
 }
@@ -42,16 +55,25 @@ function renderFavorites(duas) {
   const favorites = savedFavorites
     .map((favorite) => {
       const record = typeof favorite === "string" ? { id: favorite } : favorite;
+      if (!record || typeof record !== "object") return null;
+      if (record.kind === "personal" && typeof record.french === "string" && typeof record.title === "string") {
+        return { personal: record };
+      }
       const dua = duaMap.get(record.id);
       return dua ? { dua, url: record.url || `../douaa.html?id=${encodeURIComponent(record.id)}` } : null;
     })
     .filter(Boolean);
 
-  elements.count.textContent = `${favorites.length} ${favorites.length > 1 ? "favoris" : "favori"}`;
-  elements.grid.classList.toggle("hidden", favorites.length === 0);
-  elements.empty.classList.toggle("hidden", favorites.length !== 0);
-  elements.clearButton.classList.toggle("hidden", favorites.length === 0);
-  elements.grid.innerHTML = favorites.map(({ dua, url }) => `
+  updateCount(favorites.length);
+  elements.grid.innerHTML = favorites.map(({ dua, url, personal }) => personal ? `
+    <article class="favorite-dua-card">
+      <span class="related-dua-type">Invocation personnelle générée</span>
+      <strong>${escapeHtml(personal.title)}</strong>
+      <span class="favorite-personal-text">${escapeHtml(personal.french)}</span>
+      <small>Invocation personnelle générée pour toi — cette formulation n’est pas une citation du Coran ou de la Sunna.</small>
+      <button class="secondary-button" type="button" data-remove-personal="${escapeHtml(personal.id)}">Retirer des favoris</button>
+    </article>
+  ` : `
     <a class="favorite-dua-card" href="${escapeHtml(url)}">
       <span class="related-dua-type">${escapeHtml(dua.type || "Invocation")}</span>
       <strong>${escapeHtml(dua.title || "Douaa")}</strong>
@@ -59,6 +81,13 @@ function renderFavorites(duas) {
       <small>${escapeHtml(dua.source || "")}</small>
     </a>
   `).join("");
+}
+
+function updateCount(count) {
+  elements.count.textContent = `${count} ${count > 1 ? "favoris" : "favori"}`;
+  elements.grid.classList.toggle("hidden", count === 0);
+  elements.empty.classList.toggle("hidden", count > 0);
+  elements.clearButton.classList.toggle("hidden", count === 0);
 }
 
 function clearFavorites() {

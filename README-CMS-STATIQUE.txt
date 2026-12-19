@@ -1,6 +1,5 @@
 DOUAA GENERATOR — CMS STATIQUE
 ==============================
-
 Cette version centralise désormais le contenu afin d’éviter les duplications.
 
 1. data/duas.json

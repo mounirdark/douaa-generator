@@ -9,7 +9,6 @@ const elements = {
   selectionCount: document.getElementById("selectionCount"),
   selectionError: document.getElementById("selectionError"),
   generateBtn: document.getElementById("generateBtn"),
-  generateBottomBtn: document.getElementById("generateBottomBtn"),
   loadingMessage: document.getElementById("loadingMessage"),
   resultSection: document.getElementById("resultSection"),
   output: document.getElementById("output"),
@@ -21,26 +20,30 @@ const elements = {
 
 document.addEventListener("DOMContentLoaded", initializeApp);
 
+let databaseRequest;
+
+function loadDuaDatabase() {
+  databaseRequest ??= fetch("./data/duas.json?v=26", { cache: "default" })
+    .then((response) => {
+      if (!response.ok) throw new Error(`Impossible de charger duas.json : erreur ${response.status}`);
+      return response.json();
+    })
+    .catch((error) => {
+      databaseRequest = undefined;
+      throw error;
+    });
+  return databaseRequest;
+}
+
 async function initializeApp() {
   bindStaticEvents();
 
   try {
-    const response = await fetch("./data/duas.json?v=26", {
-      cache: "default"
-    });
-
-    if (!response.ok) {
-      throw new Error(
-        `Impossible de charger duas.json : erreur ${response.status}`
-      );
-    }
-
-    database = await response.json();
+    database = await loadDuaDatabase();
     validateDatabase(database);
     renderCategories();
 
     elements.generateBtn.disabled = false;
-    elements.generateBottomBtn.disabled = false;
     elements.loadingMessage.textContent =
       "Bibliothèque chargée. Sélectionnez vos intentions.";
   } catch (error) {
@@ -76,7 +79,6 @@ function validateDatabase(data) {
 function bindStaticEvents() {
   bindDuaNavigation();
   elements.generateBtn.addEventListener("click", generateInvocation);
-  elements.generateBottomBtn.addEventListener("click", generateInvocation);
 
   elements.regenerateBtn.addEventListener("click", generateInvocation);
 

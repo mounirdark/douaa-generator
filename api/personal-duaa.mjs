@@ -1,0 +1,165 @@
+import library from "../data/duas.json" with { type: "json" };
+import { MAX_MESSAGE, detectsCrisis, redactContactDetails, sourceKind, rankDuas } from "../personal-duaa-shared.mjs";
+import { SYSTEM_PROMPT } from "./prompt.mjs";
+
+const categoryIds = library.categories.map(({ id }) => id);
+const sources = library.duas.filter(sourceKind);
+const sourceIds = new Set(sources.map(({ id }) => id));
+const defaultModel = "gpt-5-mini";
+const openRouterDefaultModel = "nvidia/nemotron-3.5-super-vl:free";
+const maxBodyBytes = 8192;
+const schema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["status", "themes", "title", "empathetic_message", "personal_duaa", "related_duaa_ids"],
+  properties: {
+    status: { type: "string", enum: ["ok", "crisis", "unclear"] },
+    themes: { type: "array", items: { type: "string" } },
+    title: { type: "string" },
+    empathetic_message: { type: "string" },
+    personal_duaa: { type: "string" },
+    related_duaa_ids: { type: "array", items: { type: "string" } }
+  }
+};
+
+function reply(payload, status = 200, headers = {}) {
+  return Response.json(payload, { status, headers: {
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    ...headers
+  } });
+}
+
+async function parseBody(request) {
+  if (!request.body || Number(request.headers.get("Content-Length")) > maxBodyBytes) return null;
+  const reader = request.body.getReader();
+  const buffer = new Uint8Array(maxBodyBytes);
+  let size = 0;
+  try {
+    for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+      if (size + chunk.value.length > maxBodyBytes) {
+        void reader.cancel().catch(() => {});
+        return null;
+      }
+      buffer.set(chunk.value, size);
+      size += chunk.value.length;
+    }
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(0, size)));
+  } catch {
+    return null;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+function validShape(result) {
+  if (!result || typeof result !== "object" || Object.keys(result).length !== schema.required.length) return false;
+  return Object.entries(schema.properties).every(([key, spec]) => {
+    const value = result[key];
+    return spec.type === "array"
+      ? Array.isArray(value) && value.length <= 8 && value.every((item) =>
+        typeof item === "string" && item.length <= 200 && (!spec.items.enum || spec.items.enum.includes(item)))
+      : typeof value === "string" && value.length <= 1500 && (!spec.enum || spec.enum.includes(value));
+  });
+}
+
+function validProse(text, limit) {
+  return text.trim().length > 0 && text.length <= limit &&
+    redactContactDetails(text) === text &&
+    !/[<>\u0000-\u0008\u202a-\u202e]|www\.|\p{Script=Arabic}|\b\d+\s*:\s*\d+\b|\b(?:coran|hadith|sunna|sourate|verset|alquran|bukhari|sahih)\b|[«»]|\b(?:allah|le prophète)\s+(?:a dit|dit|a promis|promet|garantit)/iu.test(text);
+}
+
+async function generate(env, message, categories, variation, fetchModel) {
+  const usingOpenRouter = Boolean(env.OPENROUTER_API_KEY);
+  const apiKey = env.OPENROUTER_API_KEY || env.OPENAI_API_KEY;
+  const model = usingOpenRouter
+    ? env.OPENROUTER_MODEL || openRouterDefaultModel
+    : env.OPENAI_MODEL || defaultModel;
+  const endpoint = usingOpenRouter
+    ? "https://openrouter.ai/api/v1/responses"
+    : "https://api.openai.com/v1/responses";
+  const candidates = rankDuas(sources, message, categories).slice(0, 8);
+  const candidateIds = new Set(candidates.map(({ id }) => id));
+  const catalog = candidates.map(({ id, title, categories: themes, situations }) => ({
+    id, title, themes, situations
+  }));
+  const headers = { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" };
+  if (usingOpenRouter) {
+    headers["HTTP-Referer"] = env.SITE_ORIGIN || "https://douaagenerator.fr";
+    headers["X-Title"] = "Douaa Generator";
+  }
+  const upstream = await fetchModel(endpoint, {
+    method: "POST",
+    headers,
+    signal: AbortSignal.timeout(45000),
+    body: JSON.stringify({
+      model,
+      instructions: SYSTEM_PROMPT,
+      input: JSON.stringify({ message, categories, variation, themes: categoryIds, catalog }),
+      store: false,
+      reasoning: { effort: usingOpenRouter ? "low" : "minimal" },
+      max_output_tokens: 5000,
+      text: { format: { type: "json_schema", name: "personal_duaa", strict: true, schema } }
+    })
+  });
+  if (!upstream.ok) throw new Error("Provider error");
+  const response = await upstream.json();
+  if (response.status !== "completed") throw new Error("Incomplete output");
+  const content = response.output?.filter(({ type }) => type === "message").flatMap(({ content }) => content) || [];
+  const output = content.find(({ type }) => type === "output_text");
+  if (!output || content.some(({ type }) => type === "refusal")) throw new Error("Missing output");
+  const result = JSON.parse(output.text);
+  if (!validShape(result)) throw new Error("Invalid output");
+  if (result.status !== "ok") return { status: result.status };
+  if (result.themes.some((id) => !categoryIds.includes(id)) ||
+      result.related_duaa_ids.some((id) => !sourceIds.has(id) || !candidateIds.has(id))) {
+    throw new Error("Invalid identifiers");
+  }
+
+  const title = result.title.trim();
+  const empathy = result.empathetic_message.trim();
+  const prayer = result.personal_duaa.trim();
+  if (!validProse(title, 100) || !validProse(empathy, 400) || !validProse(prayer, 1000) ||
+      !/^Ô Allah\b/i.test(prayer) || prayer.length < 60) throw new Error("Invalid prose");
+
+  const ranked = rankDuas(sources, message, categories, result.themes);
+  const related = result.related_duaa_ids.length ? result.related_duaa_ids : ranked.slice(0, 2).map(({ id }) => id);
+  return { status: "ok", title, empathy, prayer, related: [...new Set(related)].slice(0, 3) };
+}
+
+export async function handleRequest(request, env, fetchModel = fetch) {
+  const url = new URL(request.url);
+  if (url.pathname !== "/api/personal-duaa" || url.search) return reply({ status: "not_found" }, 404);
+  if (request.method !== "POST") return reply({ status: "method" }, 405, { Allow: "POST" });
+  if (request.headers.get("Origin") !== url.origin ||
+      (env.SITE_ORIGIN && url.origin !== env.SITE_ORIGIN)) return reply({ status: "origin" }, 403);
+  if (request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+    return reply({ status: "format" }, 415);
+  }
+
+  const body = await parseBody(request);
+  const message = typeof body?.message === "string" ? body.message.trim() : "";
+  const categories = body?.categories;
+  const variation = body?.variation ?? 0;
+  if (!message || message.length > MAX_MESSAGE || !Array.isArray(categories) || categories.length > 8 ||
+      !categories.every((id) => categoryIds.includes(id)) ||
+      !Number.isSafeInteger(variation) || variation < 0 || variation > 10000) {
+    return reply({ status: "invalid" }, 400);
+  }
+  if (detectsCrisis(message)) return reply({ status: "crisis" });
+  if (!/\p{L}/u.test(message)) return reply({ status: "unclear" });
+
+  try {
+    if (!env.OPENROUTER_API_KEY && !env.OPENAI_API_KEY) return reply({ status: "unavailable" }, 503);
+    const client = request.headers.get("CF-Connecting-IP") || "unknown";
+    const ip = await env.CLIENT_LIMIT.limit({ key: client });
+    if (!ip.success) return reply({ status: "limited" }, 429, { "Retry-After": "60" });
+    const site = await env.SITE_LIMIT.limit({ key: "personal-duaa" });
+    if (!site.success) return reply({ status: "limited" }, 429, { "Retry-After": "60" });
+    return reply(await generate(env, redactContactDetails(message), [...new Set(categories)], variation, fetchModel));
+  } catch {
+    return reply({ status: "unavailable" }, 503);
+  }
+}
+
+export default { fetch: (request, env) => handleRequest(request, env) };
