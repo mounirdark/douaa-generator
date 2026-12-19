@@ -3700,6 +3700,9 @@ body[data-theme-id] .theme-dua-source { font-size: 0.875rem; }
 .personal-panel a { text-decoration: underline; text-underline-offset: .15em; }
 .personal-panel p { overflow-wrap: anywhere; }
 .personal-panel :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.personal-voice-controls { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; margin: -4px 0 12px; }
+.personal-voice-controls .secondary-button { min-height: 42px; padding: 8px 14px; }
+#personal-voice-status { color: var(--text-soft); font-size: .875rem; }
 
 .personal-input-meta,
 .personal-actions {

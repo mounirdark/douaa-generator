@@ -7,6 +7,8 @@ const status = document.getElementById("personal-status");
 const resultArea = document.getElementById("personal-result");
 const crisis = document.getElementById("personal-crisis");
 const themes = document.getElementById("personal-themes");
+const voiceButton = document.getElementById("personal-voice");
+const voiceStatus = document.getElementById("personal-voice-status");
 const favoritesKey = "douaaGeneratorFavorites";
 const apiEndpoint = ["localhost", "127.0.0.1"].includes(window.location.hostname)
   ? "/api/personal-duaa"
@@ -16,6 +18,7 @@ const selectedThemes = new Set();
 let busy = false;
 let variation = 0;
 let revision = 0;
+let recognition = null;
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -31,6 +34,31 @@ function action(text, handler) {
   return button;
 }
 
+function speechButton(text) {
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return null;
+  const synthesis = window.speechSynthesis;
+  const button = action("🔊 Écouter la douaa", () => {
+    if (synthesis.speaking) {
+      synthesis.cancel();
+      button.textContent = "🔊 Écouter la douaa";
+      button.setAttribute("aria-pressed", "false");
+      return;
+    }
+    synthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "fr-FR";
+    utterance.onend = utterance.onerror = () => {
+      button.textContent = "🔊 Écouter la douaa";
+      button.setAttribute("aria-pressed", "false");
+    };
+    button.textContent = "Arrêter la lecture";
+    button.setAttribute("aria-pressed", "true");
+    synthesis.speak(utterance);
+  });
+  button.setAttribute("aria-pressed", "false");
+  return button;
+}
+
 function link(text, href) {
   const anchor = el("a", text);
   anchor.href = href;
@@ -39,7 +67,66 @@ function link(text, href) {
 
 function updateForm() {
   submit.disabled = busy || !input.value.trim();
+  voiceButton.disabled = busy;
   input.removeAttribute("aria-invalid");
+}
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+  voiceButton.hidden = false;
+  voiceButton.addEventListener("click", () => {
+    if (recognition) {
+      recognition.stop();
+      return;
+    }
+    recognition = new SpeechRecognition();
+    recognition.lang = "fr-FR";
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    const startingText = input.value.trim();
+    let finalTranscript = "";
+    voiceButton.textContent = "Arrêter la dictée";
+    voiceButton.setAttribute("aria-pressed", "true");
+    voiceStatus.textContent = "Je t’écoute…";
+    recognition.onresult = (event) => {
+      const finalParts = [];
+      let interimTranscript = "";
+      for (let index = 0; index < event.results.length; index++) {
+        const transcript = event.results[index][0].transcript.trim();
+        if (event.results[index].isFinal) finalParts.push(transcript);
+        else interimTranscript += `${transcript} `;
+      }
+      finalTranscript = finalParts.join(" ");
+      if (finalTranscript.trim()) {
+        input.value = [startingText, finalTranscript.trim()].filter(Boolean).join(" ");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      voiceStatus.textContent = interimTranscript.trim() ? `J’entends : ${interimTranscript.trim()}` : "Je t’écoute…";
+    };
+    recognition.onerror = (event) => {
+      const messages = {
+        "not-allowed": "Autorise le microphone dans les réglages de ton navigateur pour dicter.",
+        "service-not-allowed": "La reconnaissance vocale n’est pas autorisée par le navigateur.",
+        "no-speech": "Je n’ai pas entendu de voix. Tu peux réessayer.",
+        "audio-capture": "Aucun microphone n’est disponible."
+      };
+      voiceStatus.textContent = messages[event.error] || "La dictée a été interrompue. Tu peux réessayer.";
+    };
+    recognition.onend = () => {
+      recognition = null;
+      voiceButton.textContent = "🎙 Dicter mon message";
+      voiceButton.setAttribute("aria-pressed", "false");
+      if (finalTranscript.trim()) voiceStatus.textContent = "Dictée ajoutée au message.";
+    };
+    try {
+      recognition.start();
+    } catch {
+      recognition = null;
+      voiceButton.textContent = "🎙 Dicter mon message";
+      voiceButton.setAttribute("aria-pressed", "false");
+      voiceStatus.textContent = "Impossible de démarrer la dictée. Réessaie dans un instant.";
+    }
+  });
 }
 
 function formChanged() {
@@ -204,6 +291,8 @@ function render(response, library, message, categories) {
       }
     }));
     controls.append(favoriteButton(response));
+    const listen = speechButton(`${response.title}. ${response.prayer}`);
+    if (listen) controls.append(listen);
     if (related.length) {
       const full = related.map((dua) => [sourceKind(dua), dua.title, dua.arabic, dua.transliteration, dua.french, dua.source, dua.referenceDetails].filter(Boolean).join("\n"));
       controls.append(action("Copier l’ensemble", () => copy([personalText, ...full].join("\n\n"))));
@@ -221,6 +310,10 @@ function render(response, library, message, categories) {
           ? "La personnalisation est momentanément indisponible. Tu peux explorer la bibliothèque ou utiliser le générateur par catégories."
           : limited ? "Tu peux réessayer dans une minute ou utiliser le générateur par catégories."
             : "Tu peux réessayer ou utiliser le générateur par catégories."));
+  }
+  if (response.status === "fallback" && related.length) {
+    const listen = speechButton(related.map(({ title, french }) => `${title}. ${french}`).join(". "));
+    if (listen) controls.append(listen);
   }
   if (response.status !== "unclear" && response.status !== "fallback") {
     controls.append(action(response.status === "ok" ? "Générer une autre douaa" : "Réessayer", () => {
