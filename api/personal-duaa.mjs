@@ -1,5 +1,5 @@
 import library from "../data/duas.json" with { type: "json" };
-import { MAX_MESSAGE, detectsCrisis, redactContactDetails, sourceKind, rankDuas } from "../personal-duaa-shared.mjs";
+import { detectsCrisis, redactContactDetails, sourceKind, rankDuas } from "../personal-duaa-shared.mjs";
 import { SYSTEM_PROMPT } from "./prompt.mjs";
 
 const categoryIds = library.categories.map(({ id }) => id);
@@ -7,7 +7,7 @@ const sources = library.duas.filter(sourceKind);
 const sourceIds = new Set(sources.map(({ id }) => id));
 const defaultModel = "gpt-5-mini";
 const openRouterDefaultModel = "nvidia/nemotron-3.5-super-vl:free";
-const maxBodyBytes = 8192;
+const maxBodyBytes = 32768;
 const schema = {
   type: "object",
   additionalProperties: false,
@@ -122,8 +122,13 @@ async function generate(env, message, categories, variation, fetchModel) {
   if (!validProse(title, 100) || !validProse(empathy, 400) || !validProse(prayer, 1000) ||
       !/^Ô Allah\b/i.test(prayer) || prayer.length < 60) throw new Error("Invalid prose");
 
+  const keywordMatches = rankDuas(sources, message, categories);
   const ranked = rankDuas(sources, message, categories, result.themes);
-  const related = result.related_duaa_ids.length ? result.related_duaa_ids : ranked.slice(0, 2).map(({ id }) => id);
+  const related = [...new Set([
+    ...keywordMatches.slice(0, 1).map(({ id }) => id),
+    ...result.related_duaa_ids,
+    ...ranked.map(({ id }) => id)
+  ])].slice(0, 3);
   return { status: "ok", title, empathy, prayer, related: [...new Set(related)].slice(0, 3) };
 }
 
@@ -141,7 +146,7 @@ export async function handleRequest(request, env, fetchModel = fetch) {
   const message = typeof body?.message === "string" ? body.message.trim() : "";
   const categories = body?.categories;
   const variation = body?.variation ?? 0;
-  if (!message || message.length > MAX_MESSAGE || !Array.isArray(categories) || categories.length > 8 ||
+  if (!message || !Array.isArray(categories) || categories.length > 8 ||
       !categories.every((id) => categoryIds.includes(id)) ||
       !Number.isSafeInteger(variation) || variation < 0 || variation > 10000) {
     return reply({ status: "invalid" }, 400);

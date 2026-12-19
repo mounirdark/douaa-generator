@@ -1,4 +1,3 @@
-export const MAX_MESSAGE = 1500;
 export const PERSONAL_LABEL = "Invocation personnelle générée pour toi — cette formulation n’est pas une citation du Coran ou de la Sunna.";
 export const QUICK_THEMES = ["stress", "tristesse", "mariage", "guerison", "guidance", "travail", "repentir", "rizq"];
 
@@ -32,13 +31,13 @@ const THEME_HINTS = {
   stress: /\b(?:stress\w*|anxie\w*|inquiet\w*|angoiss\w*|epuise\w*|dormir|insomnie)\b/,
   travail: /\b(?:travail\w*|emploi|chomage|carriere)\b/,
   deces: /\b(?:deuil|deces|decede\w*|perdu (?:un proche|ma mere|mon pere|mon ami))\b/,
-  tristesse: /\b(?:trist\w*|chagrin|seul\w*|deprime\w*)\b/,
+  tristesse: /\b(?:trist\w*|chagrin|seul\w*|deprime\w*|pas bien|va pas|mal en ce moment)\b/,
   mariage: /\b(?:mariage|marier|conjoint\w*|union)\b/,
-  couple: /\b(?:couple|conjoint\w*|relation\w*|partenaire\w*)\b/,
+  couple: /\b(?:couple|conjoint\w*|relation\w*|partenaire\w*|conjugal\w*|disput\w*|conflit\w*|separation|divorc\w*)\b/,
   repentir: /\b(?:peche\w*|repent\w*|pardon|revenir vers allah)\b/,
   guerison: /\b(?:malade\w*|maladie\w*|gueri\w*|sante|hopital)\b/,
-  rizq: /\b(?:joindre les deux bouts|argent|financ\w*|subsistance|factures?)\b/,
-  dettes: /\b(?:dettes?|endett\w*|financ\w*|argent|factures?)\b/,
+  rizq: /\b(?:joindre les deux bouts|argent|financ\w*|subsistance|factur\w*|budget|loyer|revenu|payer|fin du mois|pauvret\w*)\b/,
+  dettes: /\b(?:dettes?|endett\w*|financ\w*|argent|factur\w*|budget|loyer|revenu|payer|pauvret\w*)\b/,
   guidance: /\b(?:guidance|decision|choix|orientation)\b/,
   famille: /\b(?:famille|proches|enfants?)\b/,
   protection: /\b(?:protection|proteger)\b/,

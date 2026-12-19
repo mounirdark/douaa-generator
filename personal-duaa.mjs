@@ -1,9 +1,8 @@
-import { MAX_MESSAGE, PERSONAL_LABEL, QUICK_THEMES, detectsCrisis, redactContactDetails, sourceKind, rankDuas } from "./personal-duaa-shared.mjs?v=1";
+import { PERSONAL_LABEL, QUICK_THEMES, detectsCrisis, redactContactDetails, sourceKind, rankDuas } from "./personal-duaa-shared.mjs?v=3";
 
 const form = document.getElementById("personal-form");
 const input = document.getElementById("personal-message");
 const submit = document.getElementById("personal-submit");
-const count = document.getElementById("personal-count");
 const status = document.getElementById("personal-status");
 const resultArea = document.getElementById("personal-result");
 const crisis = document.getElementById("personal-crisis");
@@ -36,10 +35,8 @@ function link(text, href) {
 }
 
 function updateForm() {
-  const tooLong = input.value.length > MAX_MESSAGE;
-  submit.disabled = busy || tooLong || !input.value.trim();
-  input.setAttribute("aria-invalid", String(tooLong));
-  count.textContent = `${input.value.length} / ${MAX_MESSAGE}`;
+  submit.disabled = busy || !input.value.trim();
+  input.removeAttribute("aria-invalid");
 }
 
 function formChanged() {
@@ -52,9 +49,7 @@ function formChanged() {
   resultArea.hidden = true;
   resultArea.replaceChildren();
   crisis.hidden = true;
-  status.textContent = input.value.length > MAX_MESSAGE
-    ? `Raccourcis ton message à ${MAX_MESSAGE} caractères maximum.`
-    : "";
+  status.textContent = "";
   updateForm();
 }
 
@@ -178,10 +173,12 @@ function renderSources(related, library) {
 
 function render(response, library, message, categories) {
   const duas = library?.duas || [];
-  const related = response.status === "ok"
-    ? [...new Set(response.related)].map((id) => duas.find((dua) => dua.id === id))
-      .filter((dua) => dua && sourceKind(dua)).slice(0, 3)
-    : rankDuas(duas, message, categories).slice(0, 3);
+  const keywordMatches = rankDuas(duas, message, categories).map(({ id }) => id);
+  const relatedIds = response.status === "ok"
+    ? [...new Set([...keywordMatches.slice(0, 1), ...(response.related || []), ...keywordMatches])].slice(0, 3)
+    : keywordMatches.slice(0, 3);
+  const related = relatedIds.map((id) => duas.find((dua) => dua.id === id))
+    .filter((dua) => dua && sourceKind(dua));
 
   const card = el("article", "", "personal-card");
   const controls = el("div", "", "personal-actions");
@@ -233,8 +230,8 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (busy) return;
   const message = input.value.trim();
-  if (!message || input.value.length > MAX_MESSAGE) {
-    status.textContent = !message ? "Écris quelques mots pour commencer." : `Raccourcis ton message à ${MAX_MESSAGE} caractères maximum.`;
+  if (!message) {
+    status.textContent = "Écris quelques mots pour commencer.";
     input.focus();
     return;
   }
@@ -264,7 +261,7 @@ form.addEventListener("submit", async (event) => {
     render(response, library, message, categories);
   } finally {
     busy = false;
-    submit.textContent = "✨ Générer ma douaa avec l’IA";
+    submit.textContent = "Générer ma douaa";
     updateForm();
   }
 });

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Composez gratuitement une invocation personnalisée à partir de thèmes comme le mariage, la famille, le travail, la santé, la protection ou le pardon.">
   <title>Douaa Generator — Générateur d’invocations personnalisées</title>
-  <link rel="stylesheet" href="./style.min.css?v=37">
+  <link rel="stylesheet" href="./style.min.css?v=38">
 
   <link rel="canonical" href="https://douaagenerator.fr/">
   <meta property="og:locale" content="fr_FR">
@@ -72,7 +72,7 @@
       <p class="eyebrow"><span aria-hidden="true"></span> Un moment pour se recentrer</p>
       <h1>Des mots pour<br><em>ce qui habite</em><br>votre cœur.</h1>
       <p class="hero-description">
-        Composez une invocation personnelle, structurée avec soin et accompagnée de ses sources.
+        Une invocation personnelle, accompagnée de ses sources.
       </p>
 
       <div class="trust-points" aria-label="Nos engagements">
@@ -103,20 +103,18 @@
 
   <main class="container">
     <section id="douaa-personnalisee" class="panel personal-panel" aria-labelledby="personal-title">
-      <h2 id="personal-title">Comment te sens-tu ? <span aria-hidden="true">🤍</span></h2>
-      <p class="panel-description" id="personal-intro">Tu peux exprimer ici ce que tu ressens, ce que tu traverses ou ce que tu aimerais confier à Allah. Nous t’aiderons à trouver les mots pour ton invocation.</p>
+      <h2 id="personal-title">Comment te sens-tu ?</h2>
       <form id="personal-form" autocomplete="off">
-        <label for="personal-message">Ce que tu aimerais confier</label>
-        <textarea id="personal-message" rows="4" required aria-describedby="personal-privacy personal-count" placeholder="Je me sens triste, je suis inquiet pour mon avenir, je traverse une période difficile… Tu peux écrire librement ce que tu ressens."></textarea>
-        <button id="personal-submit" class="primary-button" type="submit" disabled>✨ Générer ma douaa avec l’IA</button>
+        <label class="sr-only" for="personal-message">Comment te sens-tu ?</label>
+        <textarea id="personal-message" rows="2" required aria-describedby="personal-privacy" placeholder="Écris ici…"></textarea>
+        <button id="personal-submit" class="primary-button" type="submit" disabled>Générer ma douaa</button>
         <div class="personal-input-meta">
-          <p id="personal-privacy">Ton message est utilisé pour générer une invocation personnalisée. Évite de partager des informations permettant de t’identifier. <a href="/confidentialite/#generation-ia">Confidentialité</a></p>
-          <span id="personal-count"></span>
+          <p id="personal-privacy">Évite les informations personnelles. <a href="/confidentialite/#generation-ia">Confidentialité</a></p>
         </div>
-        <fieldset id="personal-themes" hidden>
-          <legend>Thèmes facultatifs</legend>
+        <details id="personal-themes" class="personal-themes" hidden>
+          <summary>Ajouter un thème (facultatif)</summary>
           <div class="personal-actions"></div>
-        </fieldset>
+        </details>
         <noscript><p>Active JavaScript pour générer une invocation sur cette page, ou parcours la <a href="/bibliotheque/">bibliothèque</a>.</p></noscript>
       </form>
       <p id="personal-status" role="status"></p>
@@ -201,7 +199,7 @@
 
   <script src="./menu.min.js?v=23"></script>
   <script src="./app.min.js?v=36"></script>
-  <script type="module" src="./personal-duaa.mjs?v=1"></script>
+  <script type="module" src="./personal-duaa.mjs?v=3"></script>
   <script src="/analytics.min.js?v=2"></script>
 </body>
 </html>
