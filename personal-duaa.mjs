@@ -87,7 +87,8 @@ async function requestDuaa(message, categories) {
     if (!response.ok) return { status: "unavailable" };
     const data = await response.json();
     if (["crisis", "unclear"].includes(data?.status)) return data;
-    if (data?.status === "fallback" && Array.isArray(data.related) && data.related.every((id) => typeof id === "string")) return data;
+    if (data?.status === "fallback" && Array.isArray(data.related) && data.related.every((id) => typeof id === "string") &&
+        Array.isArray(data.related_duas) && data.related_duas.every((dua) => dua && typeof dua.id === "string")) return data;
     if (data?.status === "ok" && [data.title, data.empathy, data.prayer].every((part) => typeof part === "string" && part.trim()) &&
         Array.isArray(data.related) && data.related.every((id) => typeof id === "string")) return data;
   } catch {
@@ -148,7 +149,7 @@ function favoriteButton(result) {
 function renderSources(related, library) {
   const section = el("section", "", "personal-sources");
   section.append(el("h3", "Invocations de la bibliothèque"));
-  const labels = new Map(library.categories.map(({ id, label }) => [id, label]));
+  const labels = new Map((library?.categories || []).map(({ id, label }) => [id, label]));
   for (const dua of related) {
     const card = el("article", "", "personal-card");
     card.append(el("p", sourceKind(dua), "related-dua-type"));
@@ -181,7 +182,10 @@ function render(response, library, message, categories) {
   const relatedIds = response.status === "ok"
     ? [...new Set([...keywordMatches.slice(0, 1), ...(response.related || []), ...keywordMatches])].slice(0, 3)
     : [...new Set([...(response.related || []), ...keywordMatches])].slice(0, 3);
-  const related = relatedIds.map((id) => duas.find((dua) => dua.id === id))
+  const fallbackDuas = response.status === "fallback" && Array.isArray(response.related_duas)
+    ? response.related_duas
+    : [];
+  const related = relatedIds.map((id) => duas.find((dua) => dua.id === id) || fallbackDuas.find((dua) => dua.id === id))
     .filter((dua) => dua && sourceKind(dua));
 
   const card = el("article", "", "personal-card");

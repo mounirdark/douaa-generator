@@ -100,6 +100,8 @@ test("la bibliothèque prend le relais si le fournisseur échoue ou n’est pas 
     assert.equal(payload.status, "fallback");
     assert.ok(payload.related.length > 0);
     assert.ok(payload.related.every((id) => sourceKind(library.duas.find((dua) => dua.id === id))));
+    assert.deepEqual(payload.related_duas.map(({ id }) => id), payload.related);
+    assert.ok(payload.related_duas.every((dua) => dua.arabic && dua.transliteration && dua.french && dua.source));
   }
 });
 

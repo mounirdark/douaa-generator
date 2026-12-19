@@ -70,9 +70,13 @@ function validProse(text, limit) {
 }
 
 function libraryFallback(message, categories = []) {
+  const related = rankDuas(sources, message, categories).slice(0, 3);
   return {
     status: "fallback",
-    related: rankDuas(sources, message, categories).slice(0, 3).map(({ id }) => id)
+    related: related.map(({ id }) => id),
+    related_duas: related.map(({ id, title, arabic, transliteration, french, source, referenceDetails, authenticity, categories: themes }) => ({
+      id, title, arabic, transliteration, french, source, referenceDetails, authenticity, categories: themes
+    }))
   };
 }
 
