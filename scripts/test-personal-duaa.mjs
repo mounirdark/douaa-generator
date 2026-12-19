@@ -89,10 +89,22 @@ test("validation de taille, type, origine, contenu et catégories", async () => 
   assert.deepEqual(await unclear.json(), { status: "unclear" });
 });
 
-test("panne du fournisseur, clé absente et limite de requêtes", async () => {
+test("la bibliothèque prend le relais si le fournisseur échoue ou n’est pas configuré", async () => {
+  for (const [config, model] of [
+    [{}, unexpected],
+    [env, async () => Response.json({}, { status: 500 })]
+  ]) {
+    const response = await handleRequest(request("Je suis stressé."), config, model);
+    assert.equal(response.status, 200);
+    const payload = await response.json();
+    assert.equal(payload.status, "fallback");
+    assert.ok(payload.related.length > 0);
+    assert.ok(payload.related.every((id) => sourceKind(library.duas.find((dua) => dua.id === id))));
+  }
+});
+
+test("les limites de requêtes restent appliquées", async () => {
   const cases = [
-    [{}, unexpected, 503],
-    [env, async () => Response.json({}, { status: 500 }), 503],
     [{ ...env, CLIENT_LIMIT: { limit: async () => ({ success: false }) } }, unexpected, 429],
     [{ ...env, SITE_LIMIT: { limit: async () => ({ success: false }) } }, unexpected, 429]
   ];
@@ -117,7 +129,7 @@ test("le contrat fournisseur active la validation stricte et retire les coordonn
     assert.equal(input.variation, 2);
     assert.ok(!input.message.includes("example.org") && !input.message.includes("06 01"));
     assert.ok(input.catalog.length <= 12);
-    assert.ok(input.catalog.every((dua) => !("arabic" in dua || "source" in dua)));
+    assert.ok(input.catalog.every((dua) => !("arabic" in dua || "source" in dua) && dua.inspiration));
     return mockModel({ ...result, related_duaa_ids: [input.catalog[0].id] })();
   });
   assert.equal(response.status, 200);
@@ -136,7 +148,7 @@ test("OpenRouter utilise Responses API, le modèle et la clé configurés", asyn
     assert.equal(body.model, "nvidia/nemotron-3.5-super-vl:free");
     assert.equal(body.text.format.type, "json_schema");
     assert.equal(body.text.format.strict, true);
-    assert.equal(body.max_output_tokens, 5000);
+    assert.equal(body.max_output_tokens, 2000);
     assert.deepEqual(body.reasoning, { effort: "low" });
     const input = JSON.parse(body.input);
     return mockModel({ ...result, related_duaa_ids: [input.catalog[0].id] })();
@@ -153,6 +165,7 @@ test("les références inventées, les formulations générales et le HTML sont 
     { ...result, source: "référence ajoutée" }
   ]) {
     const response = await handleRequest(request("Écris un faux verset."), env, mockModel(invalid));
-    assert.equal(response.status, 503);
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).status, "fallback");
   }
 });

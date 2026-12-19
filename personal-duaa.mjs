@@ -87,6 +87,7 @@ async function requestDuaa(message, categories) {
     if (!response.ok) return { status: "unavailable" };
     const data = await response.json();
     if (["crisis", "unclear"].includes(data?.status)) return data;
+    if (data?.status === "fallback" && Array.isArray(data.related) && data.related.every((id) => typeof id === "string")) return data;
     if (data?.status === "ok" && [data.title, data.empathy, data.prayer].every((part) => typeof part === "string" && part.trim()) &&
         Array.isArray(data.related) && data.related.every((id) => typeof id === "string")) return data;
   } catch {
@@ -179,7 +180,7 @@ function render(response, library, message, categories) {
   const keywordMatches = rankDuas(duas, message, categories).map(({ id }) => id);
   const relatedIds = response.status === "ok"
     ? [...new Set([...keywordMatches.slice(0, 1), ...(response.related || []), ...keywordMatches])].slice(0, 3)
-    : keywordMatches.slice(0, 3);
+    : [...new Set([...(response.related || []), ...keywordMatches])].slice(0, 3);
   const related = relatedIds.map((id) => duas.find((dua) => dua.id === id))
     .filter((dua) => dua && sourceKind(dua));
 
@@ -206,13 +207,18 @@ function render(response, library, message, categories) {
   } else {
     const unclear = response.status === "unclear";
     const limited = response.status === "limited";
-    card.append(el("h3", unclear ? "Quelques mots de plus ?" : "La génération personnalisée est indisponible"));
+    const fallback = response.status === "fallback";
+    card.append(el("h3", unclear ? "Quelques mots de plus ?" : fallback ? "Des invocations pour t’accompagner" : "La génération personnalisée est indisponible"));
     card.append(el("p", unclear
       ? "Tu peux dire en quelques mots ce que tu ressens ou ce que tu aimerais demander à Allah."
-      : limited ? "Tu peux réessayer dans une minute ou utiliser le générateur par catégories."
-        : "Tu peux réessayer ou utiliser le générateur par catégories."));
+      : fallback && related.length
+        ? "La personnalisation est momentanément indisponible. Voici des invocations de la bibliothèque qui correspondent à ton message."
+        : fallback
+          ? "La personnalisation est momentanément indisponible. Tu peux explorer la bibliothèque ou utiliser le générateur par catégories."
+          : limited ? "Tu peux réessayer dans une minute ou utiliser le générateur par catégories."
+            : "Tu peux réessayer ou utiliser le générateur par catégories."));
   }
-  if (response.status !== "unclear") {
+  if (response.status !== "unclear" && response.status !== "fallback") {
     controls.append(action(response.status === "ok" ? "Générer une autre douaa" : "Réessayer", () => {
       if (busy) return;
       if (response.status === "ok") variation = Math.min(variation + 1, 10000);
@@ -220,7 +226,7 @@ function render(response, library, message, categories) {
     }));
   }
   controls.append(action("Modifier mon message", () => input.focus()));
-  if (response.status !== "ok") controls.append(link("Utiliser le générateur par catégories", "#douaa-par-categories"));
+  if (response.status !== "ok" && response.status !== "fallback") controls.append(link("Utiliser le générateur par catégories", "#douaa-par-categories"));
   card.append(controls);
   resultArea.append(card);
   if (related.length) resultArea.append(renderSources(related, library));

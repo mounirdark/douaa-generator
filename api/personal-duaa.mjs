@@ -69,6 +69,13 @@ function validProse(text, limit) {
     !/[<>\u0000-\u0008\u202a-\u202e]|www\.|\p{Script=Arabic}|\b\d+\s*:\s*\d+\b|\b(?:coran|hadith|sunna|sourate|verset|alquran|bukhari|sahih)\b|[«»]|\b(?:allah|le prophète)\s+(?:a dit|dit|a promis|promet|garantit)/iu.test(text);
 }
 
+function libraryFallback(message, categories = []) {
+  return {
+    status: "fallback",
+    related: rankDuas(sources, message, categories).slice(0, 3).map(({ id }) => id)
+  };
+}
+
 async function generate(env, message, categories, variation, fetchModel) {
   const usingOpenRouter = Boolean(env.OPENROUTER_API_KEY);
   const apiKey = env.OPENROUTER_API_KEY || env.OPENAI_API_KEY;
@@ -80,8 +87,9 @@ async function generate(env, message, categories, variation, fetchModel) {
     : "https://api.openai.com/v1/responses";
   const candidates = rankDuas(sources, message, categories).slice(0, 12);
   const candidateIds = new Set(candidates.map(({ id }) => id));
-  const catalog = candidates.map(({ id, title, categories: themes, situations }) => ({
-    id, title, themes, situations
+  const catalog = candidates.map(({ id, title, categories: themes, situations, french, meaning, context }) => ({
+    id, title, themes, situations,
+    inspiration: (meaning || context || french || "").slice(0, 350)
   }));
   const headers = { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" };
   if (usingOpenRouter) {
@@ -98,7 +106,7 @@ async function generate(env, message, categories, variation, fetchModel) {
       input: JSON.stringify({ message, categories, variation, themes: categoryIds, catalog }),
       store: false,
       reasoning: { effort: usingOpenRouter ? "low" : "minimal" },
-      max_output_tokens: 5000,
+      max_output_tokens: 2000,
       text: { format: { type: "json_schema", name: "personal_duaa", strict: true, schema } }
     })
   });
@@ -167,15 +175,22 @@ export async function handleRequest(request, env, fetchModel = fetch) {
   if (!/\p{L}/u.test(message)) return respond({ status: "unclear" });
 
   try {
-    if (!env.OPENROUTER_API_KEY && !env.OPENAI_API_KEY) return respond({ status: "unavailable" }, 503);
+    if (!env.OPENROUTER_API_KEY && !env.OPENAI_API_KEY) {
+      return respond(libraryFallback(message, categories));
+    }
     const client = request.headers.get("CF-Connecting-IP") || "unknown";
     const ip = await env.CLIENT_LIMIT.limit({ key: client });
     if (!ip.success) return respond({ status: "limited" }, 429, { "Retry-After": "60" });
     const site = await env.SITE_LIMIT.limit({ key: "personal-duaa" });
     if (!site.success) return respond({ status: "limited" }, 429, { "Retry-After": "60" });
-    return respond(await generate(env, redactContactDetails(message), [...new Set(categories)], variation, fetchModel));
+    const cleanMessage = redactContactDetails(message);
+    try {
+      return respond(await generate(env, cleanMessage, [...new Set(categories)], variation, fetchModel));
+    } catch {
+      return respond(libraryFallback(cleanMessage, categories));
+    }
   } catch {
-    return respond({ status: "unavailable" }, 503);
+    return respond(libraryFallback(redactContactDetails(message), categories));
   }
 }
 
