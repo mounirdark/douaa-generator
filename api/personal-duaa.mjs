@@ -22,6 +22,10 @@ const schema = {
   }
 };
 
+function generationError(code) {
+  return Object.assign(new Error(code), { code });
+}
+
 function reply(payload, status = 200, headers = {}) {
   return Response.json(payload, { status, headers: {
     "Cache-Control": "no-store",
@@ -110,29 +114,39 @@ async function generate(env, message, categories, variation, fetchModel) {
       input: JSON.stringify({ message, categories, variation, themes: categoryIds, catalog }),
       store: false,
       reasoning: { effort: usingOpenRouter ? "low" : "minimal" },
-      max_output_tokens: 2000,
+      max_output_tokens: 5000,
       text: { format: { type: "json_schema", name: "personal_duaa", strict: true, schema } }
     })
   });
-  if (!upstream.ok) throw new Error("Provider error");
-  const response = await upstream.json();
-  if (response.status !== "completed") throw new Error("Incomplete output");
+  if (!upstream.ok) throw generationError(`provider_http_${upstream.status}`);
+  let response;
+  try {
+    response = await upstream.json();
+  } catch {
+    throw generationError("provider_invalid_json");
+  }
+  if (response.status !== "completed") throw generationError(`provider_${response.status || "incomplete"}`);
   const content = response.output?.filter(({ type }) => type === "message").flatMap(({ content }) => content) || [];
   const output = content.find(({ type }) => type === "output_text");
-  if (!output || content.some(({ type }) => type === "refusal")) throw new Error("Missing output");
-  const result = JSON.parse(output.text);
-  if (!validShape(result)) throw new Error("Invalid output");
+  if (!output || content.some(({ type }) => type === "refusal")) throw generationError("provider_no_output_or_refusal");
+  let result;
+  try {
+    result = JSON.parse(output.text);
+  } catch {
+    throw generationError("provider_malformed_output");
+  }
+  if (!validShape(result)) throw generationError("provider_invalid_shape");
   if (result.status !== "ok") return { status: result.status };
   if (result.themes.some((id) => !categoryIds.includes(id)) ||
       result.related_duaa_ids.some((id) => !sourceIds.has(id) || !candidateIds.has(id))) {
-    throw new Error("Invalid identifiers");
+    throw generationError("provider_invalid_identifiers");
   }
 
   const title = result.title.trim();
   const empathy = result.empathetic_message.trim();
   const prayer = result.personal_duaa.trim();
   if (!validProse(title, 100) || !validProse(empathy, 400) || !validProse(prayer, 1000) ||
-      !/^Ô Allah\b/i.test(prayer) || prayer.length < 60) throw new Error("Invalid prose");
+      !/^Ô Allah\b/i.test(prayer) || prayer.length < 60) throw generationError("provider_invalid_prose");
 
   const keywordMatches = rankDuas(sources, message, categories);
   const ranked = rankDuas(sources, message, categories, result.themes);

@@ -150,7 +150,7 @@ test("OpenRouter utilise Responses API, le modèle et la clé configurés", asyn
     assert.equal(body.model, "nvidia/nemotron-3.5-super-vl:free");
     assert.equal(body.text.format.type, "json_schema");
     assert.equal(body.text.format.strict, true);
-    assert.equal(body.max_output_tokens, 2000);
+    assert.equal(body.max_output_tokens, 5000);
     assert.deepEqual(body.reasoning, { effort: "low" });
     const input = JSON.parse(body.input);
     return mockModel({ ...result, related_duaa_ids: [input.catalog[0].id] })();
